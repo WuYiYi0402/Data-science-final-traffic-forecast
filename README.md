@@ -23,7 +23,7 @@
 ## 組員第一次使用
 
 ```bash
-git clone https://github.com/<帳號>/Data-science-final-traffic-forecast.git
+git clone https://github.com/WuYiYi0402/Data-science-final-traffic-forecast.git
 cd Data-science-final-traffic-forecast
 python3 -m venv .venv
 source .venv/bin/activate        # Windows：.venv\Scripts\activate
