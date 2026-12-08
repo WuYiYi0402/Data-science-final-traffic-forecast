@@ -1,0 +1,9 @@
+# 專案用到的套件（安裝：pip install -r requirements.txt）
+# 開發時的版本：Python 3.14、pandas 3.1、numpy 2.5、scikit-learn 1.9、matplotlib 3.11
+xlrd>=2.0        # 讀舊版 Excel .xls
+pandas>=2.0      # 表格資料處理
+numpy
+scikit-learn     # 線性迴歸、Ridge、KNN、隨機森林、梯度提升、k-means、StandardScaler
+matplotlib       # 畫圖
+python-pptx      # 產生簡報 PPTX
+python-docx      # 產生 Word 報告

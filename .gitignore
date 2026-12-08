@@ -1,0 +1,13 @@
+# Python 虛擬環境與快取（組員各自建立，不上傳）
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Mac / Office 產生的雜檔
+.DS_Store
+~$*
+
+# 個人工具設定與交接筆記（和專案內容無關）
+.claude/
+對話紀錄摘要.md

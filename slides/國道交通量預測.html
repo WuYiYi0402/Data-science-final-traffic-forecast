@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國道每月交通量預測｜資料科學期末報告</title>
+<!-- 字型：Noto Sans TC（中文）＋ Barlow Condensed（數字，像路牌字） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   主題色（改這裡就能換整份配色）
+   =========================================== */
+:root {
+    --stage-bg: #dcd9d1;      /* 投影片外面的底色 */
+    --slide-bg: #F5F3EE;      /* 投影片底色：淺米色 */
+    --sign: #0B6B45;          /* 國道標誌綠 */
+    --sign-soft: #e3efe8;     /* 淡綠 */
+    --lane: #F2B705;          /* 車道黃 */
+    --ink: #1d2321;           /* 主要文字 */
+    --muted: #5d6661;         /* 次要文字 */
+    --line: #d9d5cb;          /* 卡片邊框 */
+    --road: #e6e3dc;          /* 路面 */
+    --ease: cubic-bezier(.16, 1, .3, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ===========================================
+   共用：字型、路面、標題牌、頁碼里程牌
+   =========================================== */
+.slide { font-family: 'Noto Sans TC', sans-serif; color: var(--ink); }
+.num { font-family: 'Barlow Condensed', 'Noto Sans TC', sans-serif; }
+
+/* 底部路面＋黃色車道虛線（往左流動） */
+.road { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: var(--road); }
+.lane { position: absolute; left: 0; right: 0; bottom: 32px; height: 8px;
+        background: repeating-linear-gradient(90deg, var(--lane) 0 110px, transparent 110px 200px);
+        animation: flow 3s linear infinite; }
+@keyframes flow { to { background-position: -200px 0; } }
+
+/* 內頁標題：綠色路牌 */
+.plate { position: absolute; left: 96px; top: 60px; background: var(--sign); border-radius: 18px; padding: 10px;
+         transform: translateY(-24px); opacity: 0; transition: all .8s var(--ease); }
+.visible .plate { transform: none; opacity: 1; }
+.plate h2 { border: 4px solid #fff; border-radius: 11px; padding: 14px 40px; color: #fff;
+            font: 900 54px/1.15 'Noto Sans TC'; letter-spacing: 0; white-space: nowrap; }
+.plate-sub { position: absolute; left: 100px; top: 196px; font: 500 30px 'Noto Sans TC'; color: var(--muted); }
+
+/* 頁碼：白色里程牌 */
+.kpost { position: absolute; right: 96px; top: 72px; background: #fff; border: 4px solid var(--ink);
+         border-radius: 12px; padding: 6px 22px; font: 700 44px/1.1 'Barlow Condensed'; color: var(--sign); }
+.kpost small { font-size: 26px; color: var(--muted); }
+
+/* 卡片、圖表框、數字牌 */
+.card { background: #fff; border: 3px solid var(--line); border-radius: 16px; }
+.fig { position: absolute; background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 20px;
+       display: flex; align-items: center; justify-content: center; }
+.fig img { width: 100%; height: 100%; object-fit: contain; }
+.post { background: #fff; border: 4px solid var(--ink); border-radius: 14px; padding: 18px 28px; }
+.post b { display: block; font: 700 84px/1 'Barlow Condensed', 'Noto Sans TC'; color: var(--sign); }
+.post b small { font-size: 40px; }
+.post span { display: block; margin-top: 8px; font: 500 26px/1.4 'Noto Sans TC'; color: var(--muted); }
+
+/* 重點清單：左邊一條黃色車道線 */
+.notes-list { list-style: none; display: flex; flex-direction: column; gap: 26px; }
+.notes-list li { border-left: 8px solid var(--lane); padding: 4px 0 4px 24px; font: 400 30px/1.5 'Noto Sans TC'; }
+.notes-list li b { font-weight: 700; }
+.notes-list li .hl { color: var(--sign); font-weight: 700; }
+
+/* 黃色菱形警告標誌 */
+.warn { display: flex; align-items: center; gap: 30px; }
+.warn i { flex: none; width: 64px; height: 64px; background: var(--lane); border: 4px solid var(--ink); border-radius: 8px;
+          transform: rotate(45deg); position: relative; margin: 0 10px; }
+.warn i::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-45deg);
+                 font: 900 38px 'Noto Sans TC'; color: var(--ink); }
+
+/* ===========================================
+   進場動畫：.visible 時依序出現
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.visible .reveal { opacity: 1; transform: none; }
+.d1 { transition-delay: .15s; } .d2 { transition-delay: .3s; } .d3 { transition-delay: .45s; }
+.d4 { transition-delay: .6s; } .d5 { transition-delay: .75s; }
+
+/* ===========================================
+   第 1 頁：封面
+   =========================================== */
+.cover-sign { position: absolute; left: 120px; top: 150px; width: 1260px; height: 560px; background: var(--sign);
+              border-radius: 28px; padding: 16px; transform: translateY(-40px); opacity: 0; transition: all 1s var(--ease); }
+.visible .cover-sign { transform: none; opacity: 1; }
+.cover-sign .in { width: 100%; height: 100%; border: 6px solid #fff; border-radius: 18px; padding: 64px 76px; color: #fff; position: relative; }
+.cover-sign h1 { font: 900 140px/1.1 'Noto Sans TC'; letter-spacing: 0; }
+.cover-sign p { margin-top: 36px; font: 500 36px/1.5 'Noto Sans TC'; opacity: .92; }
+.cover-arrow { position: absolute; right: 70px; top: 64px; width: 110px; height: 110px; }
+.cover-km { position: absolute; left: 1460px; top: 150px; width: 340px; display: flex; flex-direction: column; gap: 22px; }
+.cover-km .post { padding: 18px 26px; }
+.cover-km .post b { font-size: 76px; }
+/* 封面卡片放中文詞時：字小一點、用中文字型 */
+.cover-km.words .post b { font: 900 60px/1.15 'Noto Sans TC'; }
+.cover-km .post span { font-size: 24px; margin-top: 4px; }
+.cover-foot { position: absolute; left: 120px; top: 770px; display: flex; gap: 40px; font: 500 30px 'Noto Sans TC'; color: var(--muted); }
+.cover-foot b { color: var(--ink); font-weight: 700; }
+.cover-road { height: 150px; }
+.cover-lane { bottom: 70px; height: 10px; }
+
+/* ===========================================
+   第 2 頁：主題介紹
+   =========================================== */
+.q { position: absolute; left: 96px; top: 270px; width: 1728px; font: 900 76px/1.25 'Noto Sans TC'; }
+.q-sub { position: absolute; left: 100px; top: 390px; font: 400 34px 'Noto Sans TC'; color: var(--muted); }
+.trio { position: absolute; left: 96px; top: 520px; width: 1728px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.trio .card { padding: 40px 44px; height: 340px; }
+.trio .tag { display: inline-block; background: var(--sign); color: #fff; font: 700 28px 'Noto Sans TC'; padding: 6px 20px; border-radius: 8px; }
+.trio h3 { margin-top: 24px; font: 700 40px/1.3 'Noto Sans TC'; }
+.trio p { margin-top: 16px; font: 400 28px/1.55 'Noto Sans TC'; color: var(--muted); }
+
+/* ===========================================
+   第 3 頁：資料前處理（四個交流道）
+   =========================================== */
+.steps { position: absolute; left: 96px; top: 290px; width: 1728px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+.steps::before { content: ""; position: absolute; left: 40px; right: 40px; top: 38px; height: 8px;
+                 background: repeating-linear-gradient(90deg, var(--lane) 0 60px, transparent 60px 100px); }
+.step { position: relative; }
+.step .dot { width: 84px; height: 84px; border-radius: 50%; background: var(--sign); border: 6px solid #fff; box-shadow: 0 0 0 4px var(--sign);
+             color: #fff; display: grid; place-items: center; font: 700 46px 'Barlow Condensed'; position: relative; }
+.step .card { margin-top: 30px; padding: 30px 32px; height: 400px; }
+.step h3 { font: 700 36px/1.3 'Noto Sans TC'; }
+.step p { margin-top: 14px; font: 400 26px/1.6 'Noto Sans TC'; color: var(--muted); }
+.step p b { color: var(--ink); font-weight: 700; }
+.s3-warn { position: absolute; left: 96px; top: 850px; font: 500 32px 'Noto Sans TC'; }
+
+/* ===========================================
+   第 4～9 頁：圖表＋重點 的版面
+   =========================================== */
+.side { position: absolute; }
+.side h3 { font: 700 34px/1.3 'Noto Sans TC'; margin-bottom: 22px; }
+.corr-row { display: grid; grid-template-columns: 300px 1fr 110px; align-items: center; gap: 18px; margin-bottom: 16px;
+            font: 500 28px 'Noto Sans TC'; }
+.corr-row .bar { height: 26px; border-radius: 0 6px 6px 0; }
+.corr-row .bar.neg { background: #257de0; } .corr-row .bar.pos { background: #f47230; }
+.corr-row .v { font: 700 36px 'Barlow Condensed'; text-align: right; }
+
+/* 第 6 頁：時間軸 */
+.timeline { position: absolute; left: 96px; top: 250px; width: 1728px; display: flex; height: 120px; border-radius: 14px; overflow: hidden; border: 4px solid var(--ink); }
+.timeline div { display: flex; flex-direction: column; justify-content: center; padding: 0 24px; font: 700 30px/1.3 'Noto Sans TC'; }
+.timeline small { font: 400 24px 'Noto Sans TC'; }
+.tl-drop { width: 144px; background: #e6e3dc; color: var(--muted); }
+.tl-train { width: 1296px; background: var(--sign); color: #fff; }
+.tl-test { flex: 1; background: var(--lane); color: var(--ink); }
+
+/* 第 9 頁：分群卡 */
+.group { padding: 28px 34px; margin-bottom: 26px; border-left-width: 14px; }
+.group h3 { font: 700 34px 'Noto Sans TC'; margin-bottom: 10px; }
+.group p { font: 400 27px/1.6 'Noto Sans TC'; color: var(--muted); }
+.group p b { color: var(--ink); }
+
+/* 白話說明：標題下方一行，黃色「白話」標籤＋解釋 */
+.plain-line { position: absolute; left: 100px; top: 194px; font: 500 28px/1.4 'Noto Sans TC'; color: var(--ink); }
+.ptag { display: inline-block; background: var(--lane); color: var(--ink); font: 700 22px 'Noto Sans TC'; padding: 2px 12px;
+        border-radius: 6px; margin-right: 14px; vertical-align: 3px; }
+.plain { color: #8A5D00; }   /* 內文裡的白話補充 */
+
+/* 困難與解決：3×2 卡片 */
+.hard { position: absolute; left: 96px; top: 250px; width: 1728px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.hard .card { padding: 30px 36px; height: 300px; }
+.hard h3 { font: 700 32px/1.35 'Noto Sans TC'; }
+.hard .fix { margin-top: 18px; padding-top: 18px; border-top: 3px dashed var(--lane); font: 400 27px/1.55 'Noto Sans TC'; color: var(--muted); }
+.hard .fix b { color: var(--sign); }
+/* 應用面：3×2 卡片，每張上方一個「用到哪個結果」小標籤 */
+.apps { position: absolute; left: 96px; top: 250px; width: 1728px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.apps .card { padding: 26px 36px; height: 305px; }
+.apps .use { display: inline-block; background: var(--sign); color: #fff; font: 700 22px 'Noto Sans TC'; padding: 4px 14px; border-radius: 6px; }
+.apps h3 { margin-top: 14px; font: 700 34px/1.3 'Noto Sans TC'; }
+.apps .use.done { background: var(--lane); color: var(--ink); }
+.apps p { margin-top: 12px; font: 400 26px/1.55 'Noto Sans TC'; color: var(--muted); }
+
+/* 第 10 頁：總結 */
+.sum { position: absolute; left: 96px; top: 250px; width: 1728px; display: flex; flex-direction: column; gap: 26px; }
+.sum .card { display: grid; grid-template-columns: 260px 1fr; align-items: center; gap: 40px; padding: 26px 44px; }
+.sum .big { font: 700 92px/1 'Barlow Condensed', 'Noto Sans TC'; color: var(--sign); }
+.sum .big small { font-size: 40px; }
+.sum h3 { font: 700 36px 'Noto Sans TC'; }
+.sum p { margin-top: 8px; font: 400 28px/1.5 'Noto Sans TC'; color: var(--muted); }
+.limits { position: absolute; left: 96px; top: 828px; width: 1300px; font: 400 27px/1.6 'Noto Sans TC'; color: var(--muted); }
+.limits b { color: var(--ink); }
+/* 總結頁 4 張卡片版：卡片縮小一點才放得下 */
+.sum.four { gap: 16px; }
+.sum.four .card { padding: 14px 44px; }
+.sum.four .big { font-size: 76px; }
+.sum.four .big small { font-size: 34px; }
+.sum.four h3 { font-size: 32px; }
+.sum.four p { margin-top: 4px; font-size: 26px; }
+.thanks { position: absolute; right: 96px; top: 800px; background: var(--sign); border-radius: 16px; padding: 9px; }
+.thanks span { display: block; border: 4px solid #fff; border-radius: 10px; padding: 12px 40px; color: #fff; font: 900 50px 'Noto Sans TC'; }
+
+/* ===========================================
+   編輯模式（左上角滑過或按 E）
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--ink);
+               background: #fff; font: 700 15px 'Noto Sans TC'; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--lane); }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); outline-offset: 4px; }
+.page-hint { position: fixed; right: 18px; bottom: 12px; z-index: 1000; font: 500 13px 'Noto Sans TC'; color: #6d6a63; }
+
+@media (prefers-reduced-motion: reduce) { .lane { animation: none; } }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ======================= 1. 封面 ======================= -->
+<section class="slide active" aria-label="封面">
+    <div class="cover-sign"><div class="in">
+        <svg class="cover-arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L88 50 H64 V92 H36 V50 H12 Z" fill="#fff"/></svg>
+        <h1>國道每月<br>交通量預測</h1>
+        <p>迴歸・KNN・k-means｜預測每月延車公里</p>
+    </div></div>
+    <div class="cover-km words">
+        <div class="post reveal d1"><b>脊迴歸</b><span>模型：預測每月車流</span></div>
+        <div class="post reveal d2"><b>延車公里</b><span>目標：車輛數 × 行駛距離</span></div>
+        <div class="post reveal d3"><b>春節車流</b><span>應用：事先預測連假</span></div>
+    </div>
+    <div class="cover-foot reveal d3"><b>資料科學 期末報告</b><span>第 __ 組</span><span>姓名</span></div>
+    <div class="road cover-road"></div><div class="lane cover-lane"></div>
+</section>
+
+<!-- ======================= 2. 主題介紹 ======================= -->
+<section class="slide" aria-label="主題介紹">
+    <div class="plate"><h2>主題介紹</h2></div>
+    <div class="kpost">02<small> / 16</small></div>
+    <h3 class="q reveal">下個月，國道上會跑多少「車公里」？</h3>
+    <p class="q-sub reveal d1">只用「這個月開始前就知道的資訊」，預測當月的延車公里</p>
+    <div class="trio">
+        <div class="card reveal d2"><span class="tag">資料</span><h3>高公局 ETC 統計報表</h3><p>民國 103～114 年，每月一份，共 144 個月</p></div>
+        <div class="card reveal d3"><span class="tag">目標</span><h3>當月延車公里</h3><p>每輛車在國道上跑的公里數加總，單位「億車公里」</p></div>
+        <div class="card reveal d4"><span class="tag">方法</span><h3>迴歸・KNN・k-means</h3><p>迴歸＝猜一個數字；KNN＝找最像的月份投票；k-means＝自動把相似月份分堆</p></div>
+    </div>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 3. 資料前處理 ======================= -->
+<section class="slide" aria-label="資料前處理">
+    <div class="plate"><h2>資料前處理</h2></div>
+    <div class="kpost">03<small> / 16</small></div>
+    <div class="steps">
+        <div class="step reveal"><div class="dot">1</div><div class="card"><h3>讀 144 份月報表</h3><p>114 年 5 月起表號與格式都改了，用<b>表格標題文字</b>找欄位，不寫死位置</p></div></div>
+        <div class="step reveal d1"><div class="dot">2</div><div class="card"><h3>檢查資料</h3><p><b>沒有缺月、沒有重複</b>；每年 12 個月加總都和全年報表一致</p></div></div>
+        <div class="step reveal d2"><div class="dot">3</div><div class="card"><h3>補上假日</h3><p>人事總處<b>辦公日曆表</b>，算出每月放假天數、是否含春節</p></div></div>
+        <div class="step reveal d3"><div class="dot">4</div><div class="card"><h3>做出特徵</h3><p><span class="plain">特徵＝拿來預測的線索：</span>年、月、天數、放假天數、春節、<b>上個月</b>、<b>去年同月</b>、三級警戒天數</p></div></div>
+    </div>
+    <div class="s3-warn warn reveal d4"><i></i><span>不用「同一個月」的車輛數或通行費當特徵——那等於偷看答案</span></div>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 4. 交通量時空分佈 ======================= -->
+<section class="slide" aria-label="交通量時空分佈">
+    <div class="plate"><h2>交通量時空分佈</h2></div>
+    <div class="kpost">04<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1220px; height:560px;"><img src="assets/eda_trend.png" alt="每月延車公里趨勢折線圖"></div>
+    <div class="side" style="left:1364px; top:262px; width:460px;">
+        <ul class="notes-list">
+            <li class="reveal d2"><b>長期上升</b><br>月平均從 103 年 <span class="hl">23.4 億</span> 到 114 年 <span class="hl">27.5 億</span></li>
+            <li class="reveal d3"><b>110 年 6 月三級警戒</b><br>只剩 <span class="hl">17.6 億</span>，比前一年同月少約 34%</li>
+            <li class="reveal d4"><b>近三年持平</b><br>每月在 27～28 億上下小幅起伏</li>
+        </ul>
+    </div>
+    <p class="plate-sub reveal d5" style="top:850px;">灰色＝全國三級警戒（110/5/19～7/26）；淺橘＝測試期</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 5. 關聯性與特徵縮放 ======================= -->
+<section class="slide" aria-label="關聯性與特徵縮放">
+    <div class="plate"><h2>關聯性與特徵縮放</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>相關係數＝兩件事一起變動的程度（−1～+1）；特徵縮放＝把「億」和「天數」換成同一把尺</p>
+    <div class="kpost">05<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:690px; height:690px; padding:14px;"><img src="assets/eda_correlation.png" alt="相關係數熱力圖"></div>
+    <div class="side" style="left:834px; top:250px; width:990px;">
+        <h3 class="reveal d2">和當月延車公里最相關的特徵（訓練期）</h3>
+        <div class="reveal d2">
+            <div class="corr-row"><span>三級警戒天數</span><div class="bar neg" style="width:62%"></div><span class="v">−0.62</span></div>
+            <div class="corr-row"><span>上個月延車公里</span><div class="bar pos" style="width:52%"></div><span class="v">+0.52</span></div>
+            <div class="corr-row"><span>年</span><div class="bar pos" style="width:41%"></div><span class="v">+0.41</span></div>
+            <div class="corr-row"><span>去年同月延車公里</span><div class="bar pos" style="width:32%"></div><span class="v">+0.32</span></div>
+        </div>
+    </div>
+    <div class="fig reveal d3" style="left:834px; top:570px; width:990px; height:300px; padding:14px;"><img src="assets/eda_scaling.png" alt="特徵縮放前後箱形圖"></div>
+    <p class="plate-sub reveal d4" style="left:838px; top:884px; width:990px; font-size:27px; line-height:1.45;">不縮放的話，幾十億的數字會蓋過天數 → StandardScaler，<b style="color:var(--ink)">只用訓練資料算平均和標準差</b>（不偷看）</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 6. 模型建置與評估 ======================= -->
+<section class="slide" aria-label="模型建置與評估">
+    <div class="plate"><h2>模型建置與評估</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>交叉驗證＝拿過去考未來的模擬考：用 104～107 年猜 108 年，再用 104～108 年猜 109 年……</p>
+    <div class="kpost">06<small> / 16</small></div>
+    <div class="timeline reveal">
+        <div class="tl-drop">103<small>年</small></div>
+        <div class="tl-train">訓練 108 個月　104～112 年<small>挑模型、調參數都只用這段</small></div>
+        <div class="tl-test">測試 24 個月<small>113～114 年</small></div>
+    </div>
+    <div class="side" style="left:96px; top:430px; width:760px;">
+        <ul class="notes-list">
+            <li class="reveal d1"><b>依時間切分</b>，不隨機打散<br><span style="color:var(--muted)">103 年沒有「去年同月」，只當落後值用</span></li>
+            <li class="reveal d2"><b>時間序列交叉驗證</b><br><span style="color:var(--muted)">輪流驗證 108～112 年，永遠用過去預測未來</span></li>
+            <li class="reveal d3"><b>比較 5 種模型 × 2 種做法</b><br><span style="color:var(--muted)">以驗證期誤差挑出最佳，再看測試期</span></li>
+            <li class="reveal d4"><b>基準：直接用去年同月</b><br><span style="color:var(--muted)">最簡單的猜法，模型要贏過它才有意義</span></li>
+        </ul>
+    </div>
+    <div class="fig reveal d2" style="left:900px; top:410px; width:924px; height:560px; padding:14px;"><img src="assets/model_comparison_mape.png" alt="各模型誤差率比較長條圖"></div>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 7. 為什麼不用隨機森林 ======================= -->
+<section class="slide" aria-label="為什麼不用隨機森林">
+    <div class="plate"><h2>為什麼不用隨機森林？</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>過度配適＝學過頭：把考古題背得滾瓜爛熟，換一份新考卷就不會了</p>
+    <div class="kpost">07<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1010px; height:580px;"><img src="assets/model_overfit.png" alt="各模型訓練期與驗證期誤差率"></div>
+    <div class="side" style="left:1150px; top:250px; width:674px;">
+        <ul class="notes-list" style="gap:30px;">
+            <li class="reveal d2" style="font-size:28px;"><b>過度配適（學過頭）</b><br>隨機森林訓練期誤差率 <span class="hl">0.86%</span>，換成沒看過的年份變 <span class="hl">3.28%</span>；梯度提升 0.33% → 2.99%</li>
+            <li class="reveal d3" style="font-size:28px;"><b>不會延續成長趨勢（只會照舊）</b><br>樹模型只會取過去相似月份的平均，驗證期平均低估 <span class="hl">0.41 億</span>，Ridge（脊迴歸）只低估 0.08 億</li>
+            <li class="reveal d4" style="font-size:28px;"><b>資料太少（題目少就容易死背）</b><br>訓練只有 108 個月，幾百棵樹足以把雜訊也背下來</li>
+        </ul>
+    </div>
+    <p class="plate-sub reveal d5" style="top:868px; font-size:27px;">Ridge 訓練期 1.95%、驗證期 2.59%，差距小最穩定；KNN 迴歸驗證期 2.63% 接近，但一樣會低估、也無法用係數解釋</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 8. 模型結果（迴歸） ======================= -->
+<section class="slide" aria-label="模型結果">
+    <div class="plate"><h2>模型結果：Ridge 迴歸（脊迴歸）</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>Ridge 迴歸（脊迴歸）＝加了煞車的線性迴歸，係數不會亂跳，預測比較穩</p>
+    <div class="kpost">08<small> / 16</small></div>
+    <div class="side" style="left:96px; top:250px; width:420px; display:flex; flex-direction:column; gap:24px;">
+        <div class="post reveal"><b>1.89<small>%</small></b><span>誤差率＝每月平均猜錯幾 %（基準 2.75%）</span></div>
+        <div class="post reveal d1"><b>0.51<small> 億</small></b><span>MAE＝每月平均差幾億車公里</span></div>
+        <div class="post reveal d2"><b>32<small>%</small></b><span>比「直接抄去年同月」少錯的比例</span></div>
+    </div>
+    <div class="fig reveal d2" style="left:560px; top:250px; width:1264px; height:640px;"><img src="assets/model_best_test.png" alt="測試期實際值與預測值折線圖"></div>
+    <p class="plate-sub reveal d3" style="top:910px; left:100px; font-size:27px;">R²（模型解釋了多少起伏）只有 0.19：測試期每月只在 25.4～28.6 億之間，起伏太小，R² 本來就偏低；最大誤差在 113 年 10 月（高估 2.3 億）</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 9. KNN ======================= -->
+<section class="slide" aria-label="KNN 分類">
+    <div class="plate"><h2>KNN：分高、中、低車流</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>KNN＝找最像的 k 個月份來投票：多數說「高」就猜高</p>
+    <div class="kpost">09<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1140px; height:600px;"><img src="assets/knn_confusion.png" alt="KNN 混淆矩陣"></div>
+    <div class="side" style="left:1280px; top:250px; width:544px;">
+        <ul class="notes-list">
+            <li class="reveal d2"><b>相對版</b>＝跟自己最近一年比<br>macro-F1 <span class="hl">0.48</span>，基準只有 0.36<br><span class="plain">macro-F1＝高中低分開算準度再平均</span></li>
+            <li class="reveal d3"><b>絕對版</b>：正確率 <span class="hl">83%</span> 看起來很高<br>但 24 個月有 21 個是「高」，全猜高也有 88%</li>
+            <li class="reveal d4"><b>結論</b>：車流逐年成長，要先扣掉趨勢再分類，正確率才不會騙人</li>
+        </ul>
+    </div>
+    <p class="plate-sub reveal d5" style="top:880px;">混淆矩陣＝猜對猜錯對照表，斜對角是猜對；分界值只用訓練資料三等分；k = 15</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 10. k-means ======================= -->
+<section class="slide" aria-label="k-means 分群">
+    <div class="plate"><h2>k-means：月份分群</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>k-means＝不告訴電腦答案，讓它自己把相似的月份分成幾堆</p>
+    <div class="kpost">10<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1000px; height:660px;"><img src="assets/kmeans_scatter.png" alt="k-means 分群散佈圖"></div>
+    <div class="side" style="left:1140px; top:250px; width:684px;">
+        <div class="card group reveal d2" style="border-left-color:#257de0;"><h3>第 1 群・47 個月</h3><p>以 <b>103～108 年</b>為主，加上疫情月份<br>大型車＋聯結車占 <b>13.4%</b>，平均 24.4 億</p></div>
+        <div class="card group reveal d3" style="border-left-color:#f47230;"><h3>第 2 群・97 個月</h3><p>以 <b>109 年以後</b>為主<br>大型車＋聯結車占 <b>11.5%</b>，平均 26.8 億</p></div>
+        <p class="reveal d4" style="font:400 28px/1.6 'Noto Sans TC';"><span class="plain">輪廓係數＝分得清不清楚，越接近 1 越清楚。</span><b>k = 2</b> 時最高（0.44）。分群主要反映：<b>大車比例逐年下降</b>。</p>
+    </div>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 11. 春節預測：回測 ======================= -->
+<section class="slide" aria-label="春節預測回測">
+    <div class="plate"><h2>春節預測：114 年準不準？</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>回測＝假裝回到過去：只用 113 年以前的資料猜 114 年春節，再跟真的結果對答案</p>
+    <div class="kpost">11<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1190px; height:630px;"><img src="assets/spring_backtest.png" alt="歷年春節日均實際值與倍數法預測"></div>
+    <div class="side" style="left:1326px; top:250px; width:498px; display:flex; flex-direction:column; gap:22px;">
+        <div class="post reveal d2"><b>94.6<small>%</small></b><span>114 年春節準確率<br>預測每天 118.6、實際 112.5</span></div>
+        <div class="post reveal d3"><b>98.1<small>%</small></b><span>115 年春節準確率<br>（今年 2 月，也已經發生）</span></div>
+        <p class="reveal d4" style="font:400 27px/1.55 'Noto Sans TC';"><b>倍數法</b>：<span class="plain">去年春節是平常日的幾倍 × 今年的平常日</span>；回測挑出來的，誤差比線性迴歸小</p>
+    </div>
+    <p class="plate-sub reveal d5" style="top:900px; font-size:26px;">準確率＝100% − 誤差；單位：百萬車公里／天（高公局每日百萬車公里統計）。114 年高估 5.4%：連假從 7 天變 9 天，車流被分散</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 12. 116 年春節預測 ======================= -->
+<section class="slide" aria-label="116 年春節預測">
+    <div class="plate"><h2>116 年春節預測</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>還沒發生的真預測：只用到 115 年 10 月底的資料，猜 116/2/4～2/10 這 7 天</p>
+    <div class="kpost">12<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1190px; height:610px;"><img src="assets/spring_116_daily.png" alt="116 年春節每日預測長條圖"></div>
+    <div class="side" style="left:1326px; top:250px; width:498px; display:flex; flex-direction:column; gap:22px;">
+        <div class="post reveal d2"><b>8.04<small> 億</small></b><span>7 天連假總車公里<br>可能範圍 7.75～8.32 億</span></div>
+        <div class="post reveal d3"><b>129<small> 百萬車公里</small></b><span>最塞：初二～初四<br>每天約 128～129</span></div>
+        <div class="post reveal d4"><b>88<small> 百萬車公里</small></b><span>最空：除夕當天（大家已經到家）</span></div>
+    </div>
+    <p class="plate-sub reveal d5" style="top:890px; font-size:26px;">範圍＝過去回測的平均誤差 ±3.6%。116 年連假比 115 年短（9→7 天），每天可能更擠；颱風、寒流、收費政策也會讓實際偏離</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 13. 遇到的困難與解決 ======================= -->
+<section class="slide" aria-label="遇到的困難與解決">
+    <div class="plate"><h2>遇到的困難與解決</h2></div>
+    <div class="kpost">13<small> / 16</small></div>
+    <div class="hard">
+        <div class="card reveal"><h3>105 年假日資料不見了</h3><p class="fix"><b>解決：</b>從網路檔案館找回人事總處官方原檔，逐項核對才使用</p></div>
+        <div class="card reveal d1"><h3>報表格式、表號年年改</h3><p class="fix"><b>解決：</b>用表格標題文字找表和欄位，不寫死儲存格位置</p></div>
+        <div class="card reveal d2"><h3>日曆放假只用底色標示</h3><p class="fix"><b>解決：</b>讀儲存格顏色判斷放假，再逐日核對星期</p></div>
+        <div class="card reveal d2"><h3>疫情讓車流掉了 34%</h3><p class="fix"><b>解決：</b>加入三級警戒天數標記，驗證時排除這 3 個月</p></div>
+        <div class="card reveal d3"><h3>測試期 R² 只有 0.19</h3><p class="fix"><b>解決：</b>查出是測試期起伏小，改看誤差率和比基準進步多少</p></div>
+        <div class="card reveal d4"><h3>KNN 正確率 83% 是假象</h3><p class="fix"><b>解決：</b>先扣掉成長趨勢再分類，改用 macro-F1（高中低分開算再平均）</p></div>
+    </div>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 14. 應用面 ======================= -->
+<section class="slide" aria-label="應用面">
+    <div class="plate"><h2>應用面：可以做成什麼？</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>應用＝把預測結果變成實際的決定：誰會用、拿來做什麼</p>
+    <div class="kpost">14<small> / 16</small></div>
+    <div class="apps">
+        <div class="card reveal"><span class="use">用到：春節預測</span><h3>連假疏運規劃</h3><p>提前 3 個月估出連假總量和最塞的日子，預先安排交控人力、匝道儀控、高乘載時段</p></div>
+        <div class="card reveal d1"><span class="use done">✓ 已做成小工具（下一頁）</span><h3>用路人避塞建議</h3><p>做成 App 或推播：「除夕最空、初二～初四最塞」，建議大家錯開出發日</p></div>
+        <div class="card reveal d2"><span class="use">用到：KNN 高中低</span><h3>道路施工排程</h3><p>把養護、施工排在預測為「低車流」的月份，減少施工造成的塞車</p></div>
+        <div class="card reveal d2"><span class="use">用到：迴歸預測</span><h3>通行費收入預估</h3><p>ETC 按里程收費，車公里多、收入通常也多，可當編下個月預算的參考</p></div>
+        <div class="card reveal d3"><span class="use">用到：實際 vs. 預測</span><h3>異常警示</h3><p>實際比預測低很多（像疫情、颱風）就自動提醒，方便事後查原因</p></div>
+        <div class="card reveal d4"><span class="use">用到：k-means 分群</span><h3>貨運與路面規劃</h3><p>大車比例逐年下降，可追蹤貨運趨勢、評估路面維修（大車對路面磨損大）</p></div>
+    </div>
+    <p class="plate-sub reveal d5" style="top:920px; font-size:26px;">目前只有全國總量、以月和日為單位；真的要上線，還需要分路段、分方向、每小時的資料（例如 ETC 門架資料）</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 15. 應用 demo ======================= -->
+<section class="slide" aria-label="應用 demo：春節避塞小工具">
+    <div class="plate"><h2>應用 demo：春節避塞小工具</h2></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>選方向、選日期 → 告訴你那天車多不多，再推薦前後 1～2 天比較順的日子</p>
+    <div class="kpost">15<small> / 16</small></div>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:960px; height:720px; padding:14px;"><img src="assets/app_screenshot.png" alt="春節避塞小工具畫面"></div>
+    <div class="side" style="left:1100px; top:250px; width:724px;">
+        <ul class="notes-list">
+            <li class="reveal d2"><b>怎麼算</b><br>116 年春節日均（倍數法）× 109、110、113 年每天<span class="hl">南下／北上</span>的起伏</li>
+            <li class="reveal d3"><b>看到什麼</b><br>南下：初一、初二最塞<br>北上：初三～初五最塞<br>兩個方向的<span class="hl">除夕</span>都很空</li>
+            <li class="reveal d4"><b>準不準</b><br>每天起伏回測誤差約 <span class="hl">1.7%</span>（已知總量時）；總量準確率 114 年 94.6%</li>
+            <li class="reveal d5"><b>限制</b><br>全國、全天總量，不分路段和時段</li>
+        </ul>
+    </div>
+    <p class="plate-sub reveal d5" style="top:930px; left:1104px; font-size:24px;">檔案：app/春節避塞小工具.html（瀏覽器直接開）</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 16. 總結 ======================= -->
+<section class="slide" aria-label="總結">
+    <div class="plate"><h2>總結</h2></div>
+    <div class="kpost">16<small> / 16</small></div>
+    <div class="sum four">
+        <div class="card reveal"><div class="big">1.89<small>%</small></div><div><h3>迴歸：能預測，誤差率 1.89%</h3><p>比「直接用去年同月」（2.75%）誤差少 32%；資料少時 RF、GB 會學過頭（過度配適），簡單模型反而最穩</p></div></div>
+        <div class="card reveal d1"><div class="big">0.48</div><div><h3>KNN：要先扣掉成長趨勢</h3><p>跟自己最近一年比再分高中低，macro-F1 0.48，贏過基準 0.36</p></div></div>
+        <div class="card reveal d2"><div class="big">k = 2</div><div><h3>k-means：早期 vs. 近年</h3><p>月份自然分成兩群，差別主要在大型車、聯結車的比例</p></div></div>
+        <div class="card reveal d3"><div class="big">94.6<small>%</small></div><div><h3>春節：114 年準確率 94.6%</h3><p>用每日資料＋倍數法事先預測；116 年春節 7 天約 8.04 億車公里，初二～初四最塞</p></div></div>
+    </div>
+    <p class="limits reveal d4"><b>限制：</b>只有 144 個月、春節只有 13 年；三級警戒是事後才知道的標記；颱風、油價等沒有放進模型</p>
+    <div class="thanks reveal d5"><span>謝謝聆聽</span></div>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+</main>
+</div>
+
+<!-- 編輯模式按鈕（左上角滑過或按 E 出現） -->
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編輯模式（E）">編輯</button>
+<div class="page-hint">← → 換頁・E 編輯・Ctrl+S 存檔</div>
+
+<script>
+/* ===========================================
+   簡報控制：舞台縮放、鍵盤／滑鼠滾輪／觸控換頁
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.stage = document.getElementById('deckStage');
+        this.current = 0;
+        this.setupStageScale();
+        this.setupNav();
+        this.show(0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+    setupNav() {
+        document.addEventListener('keydown', e => {
+            if (document.body.classList.contains('editing')) return;   // 編輯時不換頁
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            if (e.key === 'Home') this.show(0);
+            if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+        let lock = false;   // 滾輪節流，避免一次跳好幾頁
+        addEventListener('wheel', e => {
+            if (lock || document.body.classList.contains('editing')) return;
+            lock = true; setTimeout(() => lock = false, 700);
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: true });
+        let x0 = null;
+        addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+        addEventListener('touchend', e => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.current);
+            s.classList.toggle('visible', k === this.current);
+        });
+    }
+}
+
+/* ===========================================
+   編輯模式：點文字直接改，自動存在瀏覽器；Ctrl+S 下載新的 HTML
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.key = 'freeway-deck-v13';
+        this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .post span, .slide .post b, .slide .tag, .slide .timeline div, .slide .cover-foot span, .slide .cover-foot b, .slide .thanks span, .slide .corr-row span');
+        // 有些環境（例如直接用 data: 開）不能用 localStorage，所以包 try，失敗就只是不自動存
+        try {
+            const saved = localStorage.getItem(this.key);
+            if (saved) document.getElementById('deckStage').innerHTML = saved;
+        } catch (err) { /* 不能讀就略過 */ }
+        document.addEventListener('input', () => {
+            try { localStorage.setItem(this.key, document.getElementById('deckStage').innerHTML); } catch (err) {}
+        });
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); this.download(); }
+        });
+    }
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.targets().forEach(el => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+    }
+    download() {
+        if (this.isActive) this.toggleEditMode();
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = '國道交通量預測.html';
+        a.click();
+    }
+}
+
+const editor = new InlineEditor();
+const deck = new SlidePresentation();
+window.deck = deck;   // 方便在主控台用 deck.show(頁數) 跳頁
+
+/* 編輯按鈕：滑過左上角出現（400ms 緩衝），點擊或按 E 切換 */
+const hotzone = document.querySelector('.edit-hotzone');
+const editToggle = document.getElementById('editToggle');
+let hideTimeout = null;
+const showBtn = () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); };
+const hideBtn = () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); };
+hotzone.addEventListener('mouseenter', showBtn);
+hotzone.addEventListener('mouseleave', hideBtn);
+editToggle.addEventListener('mouseenter', showBtn);
+editToggle.addEventListener('mouseleave', hideBtn);
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+document.addEventListener('keydown', e => {
+    if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') editor.toggleEditMode();
+});
+</script>
+</body>
+</html>
