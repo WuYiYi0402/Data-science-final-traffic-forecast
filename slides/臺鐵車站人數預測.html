@@ -628,7 +628,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="plain-line reveal"><span class="ptag">白話</span>把預測做成網頁小工具：點日期、選車站，馬上看到要不要加開、幾點要接駁</p>
     <div class="fig reveal d1" style="left:96px; top:240px; width:860px; height:620px; padding:10px;"><img src="assets/app_national.png" alt="小工具：全國每天進站預測與加開建議"></div>
     <div class="fig reveal d2" style="left:976px; top:240px; width:860px; height:620px; padding:10px;"><img src="assets/app_station.png" alt="小工具：臺中站每天出站預測與每小時到站班次"></div>
-    <p class="plate-sub reveal d3" style="top:866px; left:100px; width:1730px; font-size:26px; line-height:1.4;"><b>116 春節預測</b>：全國初二～初五比平常多 10～19%，時刻表<b>加開 0 班</b> → 建議加開；臺中站初三約 3.8 萬人下車（+53%）→ 接駁對準 14–15、18–20 點<br><span style="font-size:22px;">＊臺鐵沒有公開每小時人數，時段是用時刻表的「對號列車到站班次」代替</span></p>
+    <p class="plate-sub reveal d3" style="top:866px; left:100px; width:1730px; font-size:26px; line-height:1.4;"><b>116 春節預測</b>：初二～初五比平常多 10～19%，時刻表加開 0 班 → <b>粗估要加開約 190 班</b>；臺中站初三約 3.8 萬人下車 → 接駁對準 14–15、18–20 點<br><span style="font-size:22px;">＊加開班次照 115 年比例換算，範圍 50～330 班、回測誤差約 3 成；臺鐵沒有公開每小時人數，時段用「對號列車到站班次」代替</span></p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -643,7 +643,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
         <div class="card reveal d2"><span class="k">③ 轉換</span><p>人數取 log；線索＝上個月、去年同月、放假天數；縮放只用訓練資料</p></div>
         <div class="card reveal d3"><span class="k">④ 資料採礦</span><p>依問題選方法：迴歸猜人數、KNN 分旺淡月、k-means 把 172 站分 4 型</p></div>
         <div class="card reveal d4"><span class="k">⑤ 解譯與評估</span><p>迴歸誤差 <span class="hl">8.1%</span>（照抄去年 9.0%）・KNN 沒贏照抄去年・連假誤差約 <span class="hl">5～7%</span></p></div>
-        <div class="card reveal d5"><span class="k">知識</span><p>車站分成 <span class="hl">4</span> 型 → 排班、活動預警；<b>116 春節（預測）</b>全國約 <span class="hl">637 萬</span>人次</p></div>
+        <div class="card reveal d5"><span class="k">知識</span><p>車站分成 <span class="hl">4</span> 型 → 排班預警；<b>116 春節（預測）</b>約 <span class="hl">637 萬</span>人次、粗估加開約 <span class="hl">190 班</span></p></div>
     </div>
     <p class="limits reveal d5" style="top:800px;"><b>限制：</b>只有每天每站的總數，沒有起訖站與時段；閘門計數不等於旅客數；測試期只有 35 個月</p>
     <div class="thanks reveal d5"><span>謝謝聆聽</span></div>

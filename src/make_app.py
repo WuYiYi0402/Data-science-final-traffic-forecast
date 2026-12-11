@@ -169,6 +169,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin-top: 1
         <div class="bars" id="natBars"></div>
         <div class="blabels" id="natLabels"></div>
         <p class="note">虛線＝平常一天（<span id="natNormal"></span> 萬，2026 年 11 月每天平均）。誤差約 ±<span id="band"></span>%（114、115 年回測）。</p>
+        <div class="advice" id="natExtra"></div>
       </div>
     </div>
   </section>
@@ -213,6 +214,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin-top: 1
         <li><b>各車站</b>：臺中市每天合計 × 去年春節同位置那天該站所佔的比例；出站＝預測進站 × 該站那天的「出站 ÷ 進站」。</li>
         <li><b>平常一天</b>：2026 年 11 月每天平均（連假開始前至少 60 天的最近完整月份）。</li>
         <li><b>人潮等級</b>（預測 ÷ 平常）：<span class="chip l0">比平常少</span> 0.95 以下、<span class="chip l1">差不多</span> 0.95～1.10、<span class="chip l2">人多</span> 1.10～1.25、<span class="chip l3">爆量</span> 1.25 以上。</li>
+        <li><b>加開班次（粗估）</b>：每天「預測 − 平常一天」多出來的人次，除以 115 年的比例（115 年春節多出約 60 萬人次、臺鐵加開 271 班，約每 2,200 人次 1 班）。範圍＝每天預測全部偏低或偏高 8% 時的結果。</li>
         <li><b>班次</b>：臺鐵開放資料「鐵路時刻表」2026/12/11 下載的版本；當時只公布到 2/8，而且還沒有任何加開班次（115 年是 2026/1/9 才公布加開 271 班）。</li>
       </ul>
     </details>
@@ -221,6 +223,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin-top: 1
       <ul>
         <li>人數是閘門計數，不一定等於實際旅客數；也沒有起訖站，不知道旅客要去哪裡。</li>
         <li>沒有每小時人數，時段只能看到站班次；真正的尖峰時段要靠臺鐵內部票證資料。</li>
+        <li>加開班次是臺鐵的決策，不完全照需求比例：114 年約每 2,900～3,200 人次加 1 班、115 年約每 2,200 人次 1 班，每年不同；回測 115 年會多估 24～34%。所以「約 190 班」只是量級參考。</li>
         <li>「每班平均要多載多少」是全國平均，不代表每班車都滿；有些長途車本來就滿、區間車可能還有空位。</li>
         <li>小站人數少，比例容易跳動（例如成功、臺中港、泰安、日南的回測誤差超過 20%）。</li>
         <li>2026/12 以後的颱風、寒流、新班次、票價調整，模型都不知道。</li>
@@ -275,14 +278,15 @@ function renderNat() {
   $('natDelta').innerHTML = `比平常一天（${wan(d.nat_normal)} 萬）${pct(r)}`;
   const tt = d.tt_stand_in ? `尚未公布（一般平日 ${fmt(DATA.meta.normal_trains_weekday)} 班）` : `${fmt(d.trains)} 班（加開 ${d.extra} 班）`;
   $('natFacts').innerHTML = `
+    <li><span>粗估要加開（照 115 年比例）</span><b>${d.extra_est ? '約 ' + d.extra_est + ' 班' : '不用加開'}</b></li>
     <li><span>已公布時刻表的班次</span><b>${tt}</b></li>
     <li><span>一般平日／週六班次</span><b>${fmt(DATA.meta.normal_trains_weekday)}／${fmt(DATA.meta.normal_trains_sat)} 班</b></li>
     <li><span>班次不變時，每班平均要多載</span><b>${r > 1 ? '+' + Math.round((r - 1) * 100) + '%' : '不用多載'}</b></li>`;
   const peak = days.reduce((a, b, i) => b.nat_pred > days[a].nat_pred ? i : a, 0);
   const busy = days.filter(x => x.nat_pred / x.nat_normal >= 1.10).map(x => `${x.md} ${x.tag}`);
   let adv;
-  if (k >= 2) adv = `<b>建議加開</b>：這天全國人數比平常多 ${Math.round((r - 1) * 100)}%，但目前時刻表班次和平常一樣。優先加開<b>對號列車</b>或<b>加掛車廂</b>（長途返鄉、收假人潮）。`;
-  else if (k === 1) adv = `<b>維持班次、留意長途車</b>：全國人數和平常差不多，但返鄉方向的對號列車仍可能客滿。`;
+  if (k >= 2) adv = `<b>建議加開約 ${d.extra_est} 班</b>（粗估）：這天全國人數比平常多 ${Math.round((r - 1) * 100)}%，但目前時刻表班次和平常一樣。優先加開<b>對號列車</b>或<b>加掛車廂</b>（長途返鄉、收假人潮）。`;
+  else if (k === 1) adv = `<b>維持班次、留意長途車</b>：全國人數和平常差不多，但返鄉方向的對號列車仍可能客滿${d.extra_est ? `（粗估可加開約 ${d.extra_est} 班）` : ''}。`;
   else adv = `<b>可以維持平常班次</b>：這天全國人數比平常少（${d.tag === '除夕' ? '除夕大家都在家吃年夜飯' : '多數人已經到家'}）。`;
   $('natAdvice').innerHTML = adv + `<br><span class="note">全期「人多」以上的日子：${busy.join('、') || '無'}；最多是 ${days[peak].md} ${days[peak].tag}。115 年臺鐵在 2/12～2/23 加開 271 班（2026/1/9 公布），之後又再加開。</span>`;
 
@@ -292,10 +296,16 @@ function renderNat() {
     + `<div class="ref" style="bottom:${days[0].nat_normal / max * 100}%"></div>`;
   $('natBars').querySelectorAll('.b').forEach(b => {
     const x = days[+b.dataset.i];
-    hover(b, `${DAYLABEL(x)}<br>預測 ${wan(x.nat_pred)} 萬人次（${Math.round((x.nat_pred / x.nat_normal - 1) * 100)}%）`);
+    hover(b, `${DAYLABEL(x)}<br>預測 ${wan(x.nat_pred)} 萬人次（${Math.round((x.nat_pred / x.nat_normal - 1) * 100)}%）<br>粗估加開 ${x.extra_est} 班`);
     b.onclick = () => { S.day = +b.dataset.i; render(); };
   });
   $('natLabels').innerHTML = days.map(x => `<span>${x.md}<br>${x.tag}</span>`).join('');
+
+  // 加開班次粗估（全期）
+  const E = DATA.meta.extra, eb = days.filter(x => x.extra_est > 0).map(x => `${x.tag} ${x.extra_est}`);
+  $('natExtra').innerHTML = `<b>9 天粗估共加開約 ${Math.round(E.total / 10) * 10} 班</b>（範圍 ${E.lo}～${E.hi} 班）：${eb.join('、')}。`
+    + `<br><span class="note">照 115 年比例換算：多出約 ${Math.round(E.excess_115 / 1e4)} 萬人次、臺鐵加開 ${E.extra_115} 班 → 每多約 ${fmt(Math.round(E.per_train / 100) * 100)} 人次加開 1 班。`
+    + `用同樣方法回測 115 年會多估 ${Math.min(...E.backtest_err)}～${Math.max(...E.backtest_err)}%，只能當量級參考。</span>`;
 }
 
 /* ===== ② 車站按鈕 ===== */
