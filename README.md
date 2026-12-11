@@ -34,6 +34,7 @@ pip install -r requirements.txt
 | 4 | `python src/build_monthly.py` | 每日資料加總成「一站一個月一列」`tra_monthly.csv` |
 | 5 | `python src/build_features.py` | 建模特徵表：臺中站×月 `features_taichung.csv`、全國車站 `station_profile.csv` |
 | 6 | `python src/model_regression.py` | 迴歸：預測臺中各站下個月進站人數，和「去年同月」「上個月」比較 |
+| 6b | `python src/model_compare.py` | 5 種迴歸模型比較（線性、Ridge、KNN、隨機森林、梯度提升），選 Ridge 的依據 |
 | 7 | `python src/model_knn.py` | KNN：預測臺中各站下個月是旺月／平月／淡月，附混淆矩陣 |
 | 8 | `python src/model_kmeans.py` | k-means：全國 172 站分成 4 種車站類型，附手肘法、輪廓係數、地圖 |
 | 9 | `python src/holiday_forecast.py` | 連假預測：113→114、114→115 所有連續假期回測，115→116 春節預測（圖與表在 `outputs/`） |

@@ -530,7 +530,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>先看要回答什麼問題，再挑方法；資料不多 → 選簡單、看得懂的</p>
     <div class="why3">
-        <div class="card reveal d1"><span class="q-tag">猜數字</span><p class="wq">下個月臺中各站有多少人？</p><p class="wm">迴歸（Ridge）</p><ul><li>答案是一個數字 → 用迴歸</li><li>看得出哪個線索最重要</li><li>線索太像，Ridge 加煞車較穩</li></ul></div>
+        <div class="card reveal d1"><span class="q-tag">猜數字</span><p class="wq">下個月臺中各站有多少人？</p><p class="wm">迴歸（Ridge）</p><ul><li>答案是一個數字 → 用迴歸</li><li>比了 5 種，它模擬考最準</li><li>隨機森林會背答案，反而不準</li></ul></div>
         <div class="card reveal d2"><span class="q-tag">猜類別</span><p class="wq">下個月是旺月、平月、淡月？</p><p class="wm">KNN</p><ul><li>答案是選項 → 用分類</li><li>找最像的 5 個例子來投票</li><li>先縮放，不然大數字說了算</li></ul></div>
         <div class="card reveal d3"><span class="q-tag">沒有答案</span><p class="wq">全國車站可以分成哪幾種？</p><p class="wm">k-means</p><ul><li>沒人給答案 → 讓電腦自己分堆</li><li>每群有中心，特色一看就懂</li><li>分幾群用手肘法決定</li></ul></div>
     </div>
