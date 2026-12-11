@@ -181,6 +181,15 @@ svg {
          transform: translateY(-24px); opacity: 0; transition: all .8s var(--ease); }
 .visible .plate { transform: none; opacity: 1; }
 .tag116 { background: var(--lane); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 8px 0; text-align: center; font: 900 30px/1.2 'Noto Sans TC'; letter-spacing: .04em; }
+/* 選模型頁：三張「問題 → 方法 → 為什麼」卡片 */
+.why3 { position: absolute; left: 96px; top: 250px; width: 1728px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.why3 .card { height: 450px; padding: 28px 34px; display: flex; flex-direction: column; }
+.why3 .q-tag { align-self: flex-start; background: var(--lane); border: 3px solid var(--ink); border-radius: 10px; padding: 2px 16px; font: 900 24px/1.4 'Noto Sans TC'; }
+.why3 .wq { margin-top: 16px; font: 700 30px/1.4 'Noto Sans TC'; color: var(--ink); }
+.why3 .wm { margin-top: 12px; padding-bottom: 14px; border-bottom: 3px solid var(--line); font: 900 42px/1.25 'Noto Sans TC'; color: var(--sign); }
+.why3 ul { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.why3 li { position: relative; padding-left: 36px; font: 400 26px/1.5 'Noto Sans TC'; color: var(--ink); }
+.why3 li::before { content: "✓"; position: absolute; left: 0; color: var(--sign); font-weight: 900; }
 .plate h2 { border: 4px solid #fff; border-radius: 11px; padding: 14px 40px; color: #fff;
             font: 900 54px/1.15 'Noto Sans TC'; letter-spacing: 0; white-space: nowrap; }
 .plate-sub { position: absolute; left: 100px; top: 196px; font: 500 30px 'Noto Sans TC'; color: var(--muted); }
@@ -455,7 +464,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="plain-line reveal"><span class="ptag">問題</span>下個月臺中各站會有多少人進站？只用「這個月開始前就知道」的資訊，並找出不同類型的車站</p>
     <div class="pick">
         <div class="card reveal d1"><h3 class="ok">✓ 選用</h3><ul><li><b>每日各站進出站人數</b><span>2005/1～2026/11，預測目標是「進站人數」</span></li><li><b>車站基本資料</b><span>站碼、縣市、經緯度（畫地圖、找臺中的站）</span></li><li><b>人事總處辦公日曆表</b><span>每月放假天數、春節連假（沿用主題一）</span></li><li><b>臺中 23 站／全國 172 站</b><span>臺中做迴歸、KNN；全國做 k-means 分群</span></li></ul></div>
-        <div class="card reveal d2"><h3 class="no">✗ 排除</h3><ul><li><b>同一個月的出站人數</b><span>和進站幾乎一樣多，當特徵等於偷看答案</span></li><li><b>2026 年 12 月</b><span>只有 1 天資料，不是完整的月</span></li><li><b>已裁撤的 12 個舊站名</b><span>舊臺東、月美等，約佔 0.6%</span></li><li><b>每天不到 50 人的小站</b><span>只在分群時排除：人太少，比例會亂跳</span></li></ul></div>
+        <div class="card reveal d2"><h3 class="no">✗ 排除</h3><ul><li><b>同一個月的出站人數</b><span>和進站幾乎一樣多，當特徵等於偷看答案</span></li><li><b>2026 年 12 月</b><span>只有 1 天資料，不是完整的月</span></li><li><b>每天不到 50 人的小站</b><span>只在分群時排除：人太少，比例會亂跳</span></li></ul></div>
     </div>
     <div class="s3-warn warn reveal d3"><i></i><span>原則：特徵只能用「這個月開始前就知道」的資訊</span></div>
     <div class="road"></div><div class="lane"></div>
@@ -501,7 +510,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="plain-line reveal"><span class="ptag">白話</span>log＝把「人數」換成「比例」來看：臺中站多 5% 和小站多 5%，對模型來說一樣重要</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:960px; height:640px; padding:14px;"><img src="assets/eda_log.png" alt="取 log 前後的各站每月進站人數"></div>
     <div class="side" style="left:1096px; top:250px; width:728px;">
-        <h3 class="reveal d2">和目標最相關的特徵（訓練資料）</h3>
+        <h3 class="reveal d2">跟「下個月人數」多同步？（1＝完全同步）</h3>
         <div class="reveal d2">
             <div class="corr-row"><span>上個月人數</span><div class="bar pos" style="width:98%"></div><span class="v">+0.98</span></div>
             <div class="corr-row"><span>去年同月人數</span><div class="bar pos" style="width:96%"></div><span class="v">+0.96</span></div>
@@ -515,25 +524,18 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
 </section>
 
 <!-- ======================= 7. 迴歸建置 ======================= -->
-<section class="slide" aria-label="迴歸建置">
-    <div class="plate"><h2>迴歸：用過去 9 年猜下個月</h2></div>
+<section class="slide" aria-label="選模型">
+    <div class="plate"><h2>選模型：先看問題，再挑方法</h2></div>
     <div class="kpost">07<small> / 14</small></div>
     <div class="sec focus">④ 資料採礦</div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>Ridge 迴歸（脊迴歸）＝加了煞車的線性迴歸，係數不會亂跳，預測比較穩</p>
-    <div class="timeline reveal">
-        <div class="tl-drop">2014<small>缺前一年日曆</small></div>
-        <div class="tl-train">訓練 2015～2023 年　23 站 × 每月<small>挑模型、調參數都只用這段</small></div>
-        <div class="tl-test">測試 35 個月<small>2024/1～2026/11</small></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>先看要回答什麼問題，再挑方法；資料不多 → 選簡單、看得懂的</p>
+    <div class="why3">
+        <div class="card reveal d1"><span class="q-tag">猜數字</span><p class="wq">下個月臺中各站有多少人？</p><p class="wm">迴歸（Ridge）</p><ul><li>答案是一個數字 → 用迴歸</li><li>看得出哪個線索最重要</li><li>線索太像，Ridge 加煞車較穩</li></ul></div>
+        <div class="card reveal d2"><span class="q-tag">猜類別</span><p class="wq">下個月是旺月、平月、淡月？</p><p class="wm">KNN</p><ul><li>答案是選項 → 用分類</li><li>找最像的 5 個例子來投票</li><li>先縮放，不然大數字說了算</li></ul></div>
+        <div class="card reveal d3"><span class="q-tag">沒有答案</span><p class="wq">全國車站可以分成哪幾種？</p><p class="wm">k-means</p><ul><li>沒人給答案 → 讓電腦自己分堆</li><li>每群有中心，特色一看就懂</li><li>分幾群用手肘法決定</li></ul></div>
     </div>
-    <div class="side" style="left:96px; top:430px; width:760px;">
-        <ul class="notes-list">
-            <li class="reveal d1"><b>依時間切分</b>，不隨機打散<br><span style="color:var(--muted)">永遠用過去預測未來</span></li>
-            <li class="reveal d2"><b>往前預測一個月</b><br><span style="color:var(--muted)">已知上個月、去年同月的實際人數</span></li>
-            <li class="reveal d3"><b>時間序列交叉驗證挑參數</b><br><span style="color:var(--muted)">輪流驗證 2019～2023，選出 alpha = 10</span></li>
-            <li class="reveal d4"><b>基準：跟去年同月一樣</b><br><span style="color:var(--muted)">最簡單的猜法，模型要贏過它才有意義</span></li>
-        </ul>
-    </div>
-    <div class="fig reveal d2" style="left:900px; top:410px; width:924px; height:560px; padding:14px;"><img src="assets/regression_coefficients.png" alt="Ridge 迴歸標準化係數"></div>
+    <div class="timeline reveal d4" style="top:730px; height:110px;"><div class="tl-drop">2014<small>缺前一年日曆</small></div><div class="tl-train">訓練 2015～2023 年<small>挑模型、調參數都只用這段（永遠用過去猜未來）</small></div><div class="tl-test">測試 35 個月<small>2024/1～2026/11</small></div></div>
+    <p class="plate-sub reveal d5" style="top:872px;">共同原則：每個方法都要贏過最簡單的猜法 → <b style="color:var(--ink)">照抄去年同月</b></p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -546,12 +548,12 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="fig reveal d1" style="left:96px; top:250px; width:1140px; height:600px;"><img src="assets/knn_confusion.png" alt="KNN 混淆矩陣與基準"></div>
     <div class="side" style="left:1280px; top:250px; width:544px;">
         <ul class="notes-list">
-            <li class="reveal d2" style="font-size:28px;"><b>分界只用訓練資料</b><br>低於 0.962 淡月、高於 1.074 旺月（三等分）</li>
-            <li class="reveal d3" style="font-size:28px;"><b>驗證期 KNN 贏</b><br>macro-F1 <span class="hl">0.58</span>，基準 0.52</li>
-            <li class="reveal d4" style="font-size:28px;"><b>測試期 KNN 輸</b><br>正確率 <span class="hl">59%</span>，照抄去年 <span class="hl">62%</span>；照實呈現</li>
+            <li class="reveal d2" style="font-size:28px;"><b>旺／淡怎麼分</b><br>比自己平常多 7% 以上＝旺月<br>少 4% 以上＝淡月</li>
+            <li class="reveal d3" style="font-size:28px;"><b>模擬考（2019～2023）：贏一點</b><br>分數 <span class="hl">0.58</span>，照抄去年 0.52（滿分 1）</li>
+            <li class="reveal d4" style="font-size:28px;"><b>正式考（2024 後）：輸了</b><br>猜對 <span class="hl">59%</span>，照抄去年 <span class="hl">62%</span></li>
         </ul>
     </div>
-    <p class="plate-sub reveal d5" style="top:880px; font-size:27px;">混淆矩陣＝猜對猜錯對照表，斜對角是猜對；原因：各站季節規律很固定，照抄去年就很準</p>
+    <p class="plate-sub reveal d5" style="top:880px; font-size:27px;">圖怎麼看：格子越深＝次數越多，斜對角＝猜對；輸的原因：各站每年旺淡很固定，照抄去年就很準</p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -564,10 +566,10 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="fig reveal d1" style="left:96px; top:250px; width:1000px; height:660px;"><img src="assets/kmeans_scatter.png" alt="k-means 車站分群散佈圖"></div>
     <div class="side" style="left:1140px; top:250px; width:684px;">
         <div class="card group mini reveal d2" style="border-left-color:#257de0;"><h3>大型轉運站・34 站</h3><p>每天約 8,500 人｜臺北、桃園、臺中、臺南</p></div>
-        <div class="card group mini reveal d2" style="border-left-color:#f47230;"><h3>通勤站・86 站</h3><p>假日比 0.92（平日多）｜南港、汐科、五權</p></div>
-        <div class="card group mini reveal d3" style="border-left-color:#00b894;"><h3>假日／返鄉站・46 站</h3><p>假日比 1.42、春節比 1.53｜礁溪、大甲、沙鹿</p></div>
+        <div class="card group mini reveal d2" style="border-left-color:#f47230;"><h3>通勤站・86 站</h3><p>假日比平日少 8%｜南港、汐科、五權</p></div>
+        <div class="card group mini reveal d3" style="border-left-color:#00b894;"><h3>假日／返鄉站・46 站</h3><p>假日多 4 成、春節多 5 成｜礁溪、大甲、沙鹿</p></div>
         <div class="card group mini reveal d3" style="border-left-color:#f2a600;"><h3>活動尖峰站・6 站</h3><p>平常人少、偶爾暴增｜白沙屯、光復、臺中港</p></div>
-        <p class="reveal d4" style="font:400 24px/1.5 'Noto Sans TC'; color:var(--muted);">依手肘法選 <b style="color:var(--ink)">k = 4</b>；輪廓係數約 0.33，界線不算明顯</p>
+        <p class="reveal d4" style="font:400 24px/1.5 'Noto Sans TC'; color:var(--muted);">分 <b style="color:var(--ink)">4 群</b>最合適（手肘法）；但群和群的界線不算很清楚</p>
     </div>
     <div class="road"></div><div class="lane"></div>
 </section>
@@ -577,14 +579,14 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="plate"><h2>迴歸比照抄去年準：8.1% vs 9.0%</h2></div>
     <div class="kpost">10<small> / 14</small></div>
     <div class="sec focus">⑤ 解譯與評估</div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>MAPE＝平均猜錯幾 %；MAE＝平均差幾個人</p>
+    <p class="plain-line reveal"><span class="ptag">白話</span>誤差率＝平均猜錯幾 %，越小越準；用模型沒看過的 2024～2026 年來考</p>
     <div class="side" style="left:96px; top:250px; width:420px; display:flex; flex-direction:column; gap:24px;">
-        <div class="post reveal"><b>8.1<small>%</small></b><span>誤差率（基準：跟去年同月 9.0%）</span></div>
-        <div class="post reveal d1"><b>5,650<small> 人</small></b><span>每站每月平均差幾人（基準 7,540）</span></div>
-        <div class="post reveal d2"><b>18<small> / 23 站</small></b><span>比「跟去年同月一樣」準</span></div>
+        <div class="post reveal"><b>8.1<small>%</small></b><span>23 站平均誤差率（照抄去年 9.0%）</span></div>
+        <div class="post reveal d1"><b>4.1<small>%</small></b><span>臺中站誤差率（照抄去年 7.0%）</span></div>
+        <div class="post reveal d2"><b>18<small> / 23 站</small></b><span>站比「照抄去年」準</span></div>
     </div>
     <div class="fig reveal d2" style="left:560px; top:250px; width:1264px; height:640px;"><img src="assets/regression_taichung_station.png" alt="臺中站實際與預測進站人數"></div>
-    <p class="plate-sub reveal d3" style="top:910px; left:100px; font-size:27px;">臺中站誤差 7.0% → 4.1%：疫後人數還在回升，照抄去年會低估</p>
+    <p class="plate-sub reveal d3" style="top:910px; left:100px; font-size:27px;">為什麼贏：疫情後人數還在回升，照抄去年會猜太少</p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -626,7 +628,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="plain-line reveal"><span class="ptag">白話</span>把預測做成網頁小工具：點日期、選車站，馬上看到要不要加開、幾點要接駁</p>
     <div class="fig reveal d1" style="left:96px; top:240px; width:860px; height:620px; padding:10px;"><img src="assets/app_national.png" alt="小工具：全國每天進站預測與加開建議"></div>
     <div class="fig reveal d2" style="left:976px; top:240px; width:860px; height:620px; padding:10px;"><img src="assets/app_station.png" alt="小工具：臺中站每天出站預測與每小時到站班次"></div>
-    <p class="plate-sub reveal d3" style="top:876px; left:100px; width:1730px; font-size:26px; line-height:1.4;"><b>116 春節預測</b>：全國初二～初五比平常多 10～19%，時刻表<b>加開 0 班</b> → 建議加開；臺中站初三約 3.8 萬人下車（+53%）→ 接駁對準 14–15、18–20 點<br><span style="font-size:22px;">＊臺鐵沒有公開每小時人數，時段是用時刻表的「對號列車到站班次」代替</span></p>
+    <p class="plate-sub reveal d3" style="top:866px; left:100px; width:1730px; font-size:26px; line-height:1.4;"><b>116 春節預測</b>：全國初二～初五比平常多 10～19%，時刻表<b>加開 0 班</b> → 建議加開；臺中站初三約 3.8 萬人下車（+53%）→ 接駁對準 14–15、18–20 點<br><span style="font-size:22px;">＊臺鐵沒有公開每小時人數，時段是用時刻表的「對號列車到站班次」代替</span></p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -638,9 +640,9 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="kdd-sum">
         <div class="card reveal d0"><span class="k">① 篩選</span><p>只用「這個月開始前就知道」的資訊；不用同月出站人數</p></div>
         <div class="card reveal d1"><span class="k">② 前置處理</span><p>四種格式合併、舊站碼用站名對應；178 萬筆，0 天缺漏、0 筆重複</p></div>
-        <div class="card reveal d2"><span class="k">③ 轉換</span><p>人數取 log；上個月、去年同月＋日曆特徵；StandardScaler 只用訓練資料 fit</p></div>
-        <div class="card reveal d3"><span class="k">④ 資料採礦</span><p>Ridge 迴歸、KNN 旺／平／淡月、k-means 全國 172 站分 4 型</p></div>
-        <div class="card reveal d4"><span class="k">⑤ 解譯與評估</span><p>脊迴歸誤差 <span class="hl">8.1%</span>（基準 9.0%）・KNN 輸給去年同月・連假總量誤差約 <span class="hl">5～7%</span></p></div>
+        <div class="card reveal d2"><span class="k">③ 轉換</span><p>人數取 log；線索＝上個月、去年同月、放假天數；縮放只用訓練資料</p></div>
+        <div class="card reveal d3"><span class="k">④ 資料採礦</span><p>依問題選方法：迴歸猜人數、KNN 分旺淡月、k-means 把 172 站分 4 型</p></div>
+        <div class="card reveal d4"><span class="k">⑤ 解譯與評估</span><p>迴歸誤差 <span class="hl">8.1%</span>（照抄去年 9.0%）・KNN 沒贏照抄去年・連假誤差約 <span class="hl">5～7%</span></p></div>
         <div class="card reveal d5"><span class="k">知識</span><p>車站分成 <span class="hl">4</span> 型 → 排班、活動預警；<b>116 春節（預測）</b>全國約 <span class="hl">637 萬</span>人次</p></div>
     </div>
     <p class="limits reveal d5" style="top:800px;"><b>限制：</b>只有每天每站的總數，沒有起訖站與時段；閘門計數不等於旅客數；測試期只有 35 個月</p>
