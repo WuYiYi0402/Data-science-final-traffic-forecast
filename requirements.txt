@@ -1,0 +1,8 @@
+# 專案用到的套件（安裝：pip install -r requirements.txt）
+pandas>=2.0      # 表格資料處理
+numpy
+scikit-learn     # 迴歸、KNN、k-means、StandardScaler
+matplotlib       # 畫圖
+xlrd>=2.0        # 讀 103～105 年的辦公日曆表 .xls
+python-docx      # 產生 Word 報告
+python-pptx      # 產生 PPTX 簡報

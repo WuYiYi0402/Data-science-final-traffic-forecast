@@ -1,0 +1,11 @@
+﻿,標準化係數
+days_in_month,0.0019
+spring_days_lag12,-0.0063
+spring_days,-0.0129
+holiday_days_lag12,-0.0238
+holiday_days,0.0405
+covid_lv3_days_lag12,0.0467
+covid_lv3_days_lag1,0.0487
+covid_lv3_days,-0.1736
+log_lag12_entries,0.5302
+log_lag1_entries,0.7599
