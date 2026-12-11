@@ -209,6 +209,49 @@ svg {
 .warn i::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-45deg);
                  font: 900 38px 'Noto Sans TC'; color: var(--ink); }
 
+/* 章節標籤：放在頁碼牌左邊。綠色＝KDD 五步驟和「知識」，灰色＝問題定義、總結 */
+.sec { position: absolute; top: 72px; right: 254px; height: 68px; padding: 0 28px; display: flex; align-items: center;
+       border: 4px solid var(--line); border-radius: 34px; background: #fff; font: 700 30px 'Noto Sans TC'; color: var(--muted); }
+.sec.focus { background: var(--sign); border-color: var(--sign); color: #fff; }
+
+/* 目錄頁底部的說明文字 */
+.toc-n { position: absolute; left: 100px; top: 892px; font: 500 28px 'Noto Sans TC'; color: var(--muted); }
+
+/* 目錄：KDD 階梯（每一步一張卡，越後面越高，像課本的流程圖） */
+.kdd-step { position: absolute; width: 270px; background: #fff; border: 4px solid var(--sign); border-radius: 16px; padding: 20px 22px;
+            display: flex; flex-direction: column; }
+.kdd-step small { font: 500 24px 'Noto Sans TC'; color: var(--muted); }
+.kdd-step b { margin-top: 4px; font: 900 36px/1.25 'Noto Sans TC'; color: var(--sign); }
+.kdd-step span { margin-top: 8px; font: 400 24px/1.35 'Noto Sans TC'; color: var(--muted); }
+.kdd-step i { margin-top: auto; font: 700 44px/1 'Barlow Condensed'; font-style: normal; color: var(--sign); }
+.kdd-step.goal { background: var(--sign); }
+.kdd-step.goal small, .kdd-step.goal b, .kdd-step.goal span, .kdd-step.goal i { color: #fff; }
+.toc-n b { color: var(--sign); }
+
+/* 篩選：選用／排除兩欄 */
+.pick { position: absolute; left: 96px; top: 250px; width: 1728px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.pick .card { height: 580px; padding: 30px 40px; }
+.pick h3 { font: 900 40px 'Noto Sans TC'; }
+.pick h3.ok { color: var(--sign); }
+.pick h3.no { color: var(--muted); }
+.pick ul { list-style: none; margin-top: 22px; display: flex; flex-direction: column; gap: 22px; }
+.pick li { border-left: 8px solid var(--lane); padding-left: 22px; }
+.pick li b { display: block; font: 700 32px/1.35 'Noto Sans TC'; }
+.pick li span { display: block; font: 400 26px/1.45 'Noto Sans TC'; color: var(--muted); }
+
+/* 應用：「還可以發展成」清單 */
+.more { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.more li { font: 400 26px/1.4 'Noto Sans TC'; color: var(--muted); }
+.more li b { color: var(--sign); font-weight: 700; }
+
+/* 總結：KDD 每一步一行 */
+.kdd-sum { position: absolute; left: 96px; top: 250px; width: 1728px; display: flex; flex-direction: column; gap: 10px; }
+.kdd-sum .card { height: 76px; display: flex; align-items: center; gap: 30px; padding: 0 24px; }
+.kdd-sum .k { flex: none; width: 230px; height: 48px; border-radius: 24px; background: var(--sign); color: #fff;
+              display: grid; place-items: center; font: 700 28px 'Noto Sans TC'; }
+.kdd-sum p { font: 400 28px/1.3 'Noto Sans TC'; }
+.kdd-sum .hl { color: var(--sign); font-weight: 700; }
+
 /* ===========================================
    進場動畫：.visible 時依序出現
    =========================================== */
@@ -362,10 +405,28 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road cover-road"></div><div class="lane cover-lane"></div>
 </section>
 
-<!-- ======================= 2. 主題介紹 ======================= -->
+<!-- ======================= 2. 目錄 ======================= -->
+<section class="slide" aria-label="目錄">
+    <div class="plate"><h2>目錄：照 KDD 五步驟</h2></div>
+    <div class="kpost">02<small> / 16</small></div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>KDD＝從原始資料一步一步挖出「知識」的流程（課本 1-3-1 節），簡報照這個順序講</p>
+    <div class="kdd">
+        <div class="kdd-step reveal d0" style="left:96px; top:620px; height:230px;"><small>步驟 1</small><b>篩選</b><span>選資料、定目標</span><i>p.04</i></div>
+        <div class="kdd-step reveal d1" style="left:388px; top:552px; height:298px;"><small>步驟 2</small><b>前置處理</b><span>讀檔、檢查、補假日</span><i>p.05–06</i></div>
+        <div class="kdd-step reveal d2" style="left:680px; top:484px; height:366px;"><small>步驟 3</small><b>轉換</b><span>做特徵、縮放</span><i>p.07</i></div>
+        <div class="kdd-step reveal d3" style="left:972px; top:416px; height:434px;"><small>步驟 4</small><b>資料採礦</b><span>迴歸、KNN、<br>k-means</span><i>p.08–10</i></div>
+        <div class="kdd-step reveal d4" style="left:1264px; top:348px; height:502px;"><small>步驟 5</small><b>解譯與評估</b><span>準不準？為什麼？</span><i>p.11–13</i></div>
+        <div class="kdd-step reveal d5 goal" style="left:1556px; top:280px; height:570px;"><small>成果</small><b>知識</b><span>預測 116 年春節、做成應用</span><i>p.14–15</i></div>
+    </div>
+    <p class="toc-n reveal d5">老師的三個重點 ➜ <b>視覺化分析</b> 06–07（之後每頁都附圖）　<b>模型</b> 08–11　<b>預測</b> 12–14</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 3. 主題介紹 ======================= -->
 <section class="slide" aria-label="主題介紹">
     <div class="plate"><h2>主題介紹</h2></div>
-    <div class="kpost">02<small> / 16</small></div>
+    <div class="kpost">03<small> / 16</small></div>
+    <div class="sec">問題定義</div>
     <h3 class="q reveal">下個月，國道上會跑多少「車公里」？</h3>
     <p class="q-sub reveal d1">只用「這個月開始前就知道的資訊」，預測當月的延車公里</p>
     <div class="trio">
@@ -376,24 +437,40 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 3. 資料前處理 ======================= -->
-<section class="slide" aria-label="資料前處理">
-    <div class="plate"><h2>資料前處理</h2></div>
-    <div class="kpost">03<small> / 16</small></div>
-    <div class="steps">
-        <div class="step reveal"><div class="dot">1</div><div class="card"><h3>讀 144 份月報表</h3><p>114 年 5 月起表號與格式都改了，用<b>表格標題文字</b>找欄位，不寫死位置</p></div></div>
-        <div class="step reveal d1"><div class="dot">2</div><div class="card"><h3>檢查資料</h3><p><b>沒有缺月、沒有重複</b>；每年 12 個月加總都和全年報表一致</p></div></div>
-        <div class="step reveal d2"><div class="dot">3</div><div class="card"><h3>補上假日</h3><p>人事總處<b>辦公日曆表</b>，算出每月放假天數、是否含春節</p></div></div>
-        <div class="step reveal d3"><div class="dot">4</div><div class="card"><h3>做出特徵</h3><p><span class="plain">特徵＝拿來預測的線索：</span>年、月、天數、放假天數、春節、<b>上個月</b>、<b>去年同月</b>、三級警戒天數</p></div></div>
+<!-- ======================= 4. 篩選 ======================= -->
+<section class="slide" aria-label="篩選">
+    <div class="plate"><h2>篩選：選哪些資料</h2></div>
+    <div class="kpost">04<small> / 16</small></div>
+    <div class="sec focus">① 篩選</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>篩選＝從一大堆檔案裡，只挑出回答問題真正需要的部分</p>
+    <div class="pick">
+        <div class="card reveal d1"><h3 class="ok">✓ 選用</h3><ul><li><b>表 050「延車公里」</b><span>預測目標：當月總計（含春節暫停收費期間）</span></li><li><b>月報表 103/01～114/12</b><span>共 144 份，整理成一個月一列</span></li><li><b>人事總處辦公日曆表</b><span>算每月放假天數、是否含春節</span></li><li><b>高公局每日百萬車公里</b><span>101～115 年，用來預測春節連假</span></li></ul></div>
+        <div class="card reveal d2"><h3 class="no">✗ 排除</h3><ul><li><b>月份「00」的全年統計</b><span>不是月資料，只拿來核對加總</span></li><li><b>同月的通行費收入、輛次</b><span>月底才知道，當特徵等於偷看答案</span></li><li><b>資料夾裡的雜檔</b><span>.DS_Store、csv、htm、jpg 等</span></li></ul></div>
     </div>
-    <div class="s3-warn warn reveal d4"><i></i><span>不用「同一個月」的車輛數或通行費當特徵——那等於偷看答案</span></div>
+    <div class="s3-warn warn reveal d3"><i></i><span>原則：特徵只能用「這個月開始前就知道」的資訊</span></div>
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 4. 交通量時空分佈 ======================= -->
+<!-- ======================= 5. 前置處理 ======================= -->
+<section class="slide" aria-label="前置處理">
+    <div class="plate"><h2>前置處理：讀檔、檢查、補資料</h2></div>
+    <div class="kpost">05<small> / 16</small></div>
+    <div class="sec focus">② 前置處理</div>
+    <div class="steps">
+        <div class="step reveal"><div class="dot">1</div><div class="card"><h3>讀 144 份月報表</h3><p>114 年 5 月起表號與格式都改了，用<b>表格標題文字</b>找欄位，不寫死位置</p></div></div>
+        <div class="step reveal d1"><div class="dot">2</div><div class="card"><h3>檢查資料</h3><p><b>沒有缺月、沒有重複</b>；每年 12 個月加總都和全年報表一致</p></div></div>
+        <div class="step reveal d2"><div class="dot">3</div><div class="card"><h3>補上假日</h3><p>人事總處<b>辦公日曆表</b>算出放假天數、春節；105 年原檔從網路檔案館找回；放假只用底色標示，就讀儲存格顏色判斷</p></div></div>
+        <div class="step reveal d3"><div class="dot">4</div><div class="card"><h3>標記異常期間</h3><p>加上<b>三級警戒天數</b>（110 年疫情），驗證時排除這 3 個月；春節暫停收費期間照實保留</p></div></div>
+    </div>
+    <p class="plate-sub reveal d4" style="top:872px;">產出：<b style="color:var(--ink)">monthly.csv</b>（一個月一列、共 144 列），後面每一步都從這個檔開始</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 6. 交通量時空分佈 ======================= -->
 <section class="slide" aria-label="交通量時空分佈">
     <div class="plate"><h2>交通量時空分佈</h2></div>
-    <div class="kpost">04<small> / 16</small></div>
+    <div class="kpost">06<small> / 16</small></div>
+    <div class="sec focus">② 前置處理</div>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1220px; height:560px;"><img src="assets/eda_trend.png" alt="每月延車公里趨勢折線圖"></div>
     <div class="side" style="left:1364px; top:262px; width:460px;">
         <ul class="notes-list">
@@ -406,14 +483,15 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 5. 關聯性與特徵縮放 ======================= -->
-<section class="slide" aria-label="關聯性與特徵縮放">
-    <div class="plate"><h2>關聯性與特徵縮放</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>相關係數＝兩件事一起變動的程度（−1～+1）；特徵縮放＝把「億」和「天數」換成同一把尺</p>
-    <div class="kpost">05<small> / 16</small></div>
+<!-- ======================= 7. 轉換 ======================= -->
+<section class="slide" aria-label="轉換">
+    <div class="plate"><h2>轉換：做特徵、看關聯、縮放</h2></div>
+    <div class="kpost">07<small> / 16</small></div>
+    <div class="sec focus">③ 轉換</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>特徵＝預測用的線索（月份、放假天數、上個月、去年同月、三級警戒…）；縮放＝把「億」和「天數」換成同一把尺</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:690px; height:690px; padding:14px;"><img src="assets/eda_correlation.png" alt="相關係數熱力圖"></div>
     <div class="side" style="left:834px; top:250px; width:990px;">
-        <h3 class="reveal d2">和當月延車公里最相關的特徵（訓練期）</h3>
+        <h3 class="reveal d2">和延車公里最相關的特徵（相關係數 −1～+1）</h3>
         <div class="reveal d2">
             <div class="corr-row"><span>三級警戒天數</span><div class="bar neg" style="width:62%"></div><span class="v">−0.62</span></div>
             <div class="corr-row"><span>上個月延車公里</span><div class="bar pos" style="width:52%"></div><span class="v">+0.52</span></div>
@@ -426,11 +504,12 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 6. 模型建置與評估 ======================= -->
+<!-- ======================= 8. 模型建置與評估 ======================= -->
 <section class="slide" aria-label="模型建置與評估">
     <div class="plate"><h2>模型建置與評估</h2></div>
+    <div class="kpost">08<small> / 16</small></div>
+    <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>交叉驗證＝拿過去考未來的模擬考：用 104～107 年猜 108 年，再用 104～108 年猜 109 年……</p>
-    <div class="kpost">06<small> / 16</small></div>
     <div class="timeline reveal">
         <div class="tl-drop">103<small>年</small></div>
         <div class="tl-train">訓練 108 個月　104～112 年<small>挑模型、調參數都只用這段</small></div>
@@ -448,43 +527,12 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 7. 為什麼不用隨機森林 ======================= -->
-<section class="slide" aria-label="為什麼不用隨機森林">
-    <div class="plate"><h2>為什麼不用隨機森林？</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>過度配適＝學過頭：把考古題背得滾瓜爛熟，換一份新考卷就不會了</p>
-    <div class="kpost">07<small> / 16</small></div>
-    <div class="fig reveal d1" style="left:96px; top:250px; width:1010px; height:580px;"><img src="assets/model_overfit.png" alt="各模型訓練期與驗證期誤差率"></div>
-    <div class="side" style="left:1150px; top:250px; width:674px;">
-        <ul class="notes-list" style="gap:30px;">
-            <li class="reveal d2" style="font-size:28px;"><b>過度配適（學過頭）</b><br>隨機森林訓練期誤差率 <span class="hl">0.86%</span>，換成沒看過的年份變 <span class="hl">3.28%</span>；梯度提升 0.33% → 2.99%</li>
-            <li class="reveal d3" style="font-size:28px;"><b>不會延續成長趨勢（只會照舊）</b><br>樹模型只會取過去相似月份的平均，驗證期平均低估 <span class="hl">0.41 億</span>，Ridge（脊迴歸）只低估 0.08 億</li>
-            <li class="reveal d4" style="font-size:28px;"><b>資料太少（題目少就容易死背）</b><br>訓練只有 108 個月，幾百棵樹足以把雜訊也背下來</li>
-        </ul>
-    </div>
-    <p class="plate-sub reveal d5" style="top:868px; font-size:27px;">Ridge 訓練期 1.95%、驗證期 2.59%，差距小最穩定；KNN 迴歸驗證期 2.63% 接近，但一樣會低估、也無法用係數解釋</p>
-    <div class="road"></div><div class="lane"></div>
-</section>
-
-<!-- ======================= 8. 模型結果（迴歸） ======================= -->
-<section class="slide" aria-label="模型結果">
-    <div class="plate"><h2>模型結果：Ridge 迴歸（脊迴歸）</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>Ridge 迴歸（脊迴歸）＝加了煞車的線性迴歸，係數不會亂跳，預測比較穩</p>
-    <div class="kpost">08<small> / 16</small></div>
-    <div class="side" style="left:96px; top:250px; width:420px; display:flex; flex-direction:column; gap:24px;">
-        <div class="post reveal"><b>1.89<small>%</small></b><span>誤差率＝每月平均猜錯幾 %（基準 2.75%）</span></div>
-        <div class="post reveal d1"><b>0.51<small> 億</small></b><span>MAE＝每月平均差幾億車公里</span></div>
-        <div class="post reveal d2"><b>32<small>%</small></b><span>比「直接抄去年同月」少錯的比例</span></div>
-    </div>
-    <div class="fig reveal d2" style="left:560px; top:250px; width:1264px; height:640px;"><img src="assets/model_best_test.png" alt="測試期實際值與預測值折線圖"></div>
-    <p class="plate-sub reveal d3" style="top:910px; left:100px; font-size:27px;">R²（模型解釋了多少起伏）只有 0.19：測試期每月只在 25.4～28.6 億之間，起伏太小，R² 本來就偏低；最大誤差在 113 年 10 月（高估 2.3 億）</p>
-    <div class="road"></div><div class="lane"></div>
-</section>
-
-<!-- ======================= 9. KNN ======================= -->
+<!-- ======================= 9. KNN 分類 ======================= -->
 <section class="slide" aria-label="KNN 分類">
     <div class="plate"><h2>KNN：分高、中、低車流</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>KNN＝找最像的 k 個月份來投票：多數說「高」就猜高</p>
     <div class="kpost">09<small> / 16</small></div>
+    <div class="sec focus">④ 資料採礦</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>KNN＝找最像的 k 個月份來投票：多數說「高」就猜高</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1140px; height:600px;"><img src="assets/knn_confusion.png" alt="KNN 混淆矩陣"></div>
     <div class="side" style="left:1280px; top:250px; width:544px;">
         <ul class="notes-list">
@@ -497,11 +545,12 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 10. k-means ======================= -->
+<!-- ======================= 10. k-means 分群 ======================= -->
 <section class="slide" aria-label="k-means 分群">
     <div class="plate"><h2>k-means：月份分群</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>k-means＝不告訴電腦答案，讓它自己把相似的月份分成幾堆</p>
     <div class="kpost">10<small> / 16</small></div>
+    <div class="sec focus">④ 資料採礦</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>k-means＝不告訴電腦答案，讓它自己把相似的月份分成幾堆</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1000px; height:660px;"><img src="assets/kmeans_scatter.png" alt="k-means 分群散佈圖"></div>
     <div class="side" style="left:1140px; top:250px; width:684px;">
         <div class="card group reveal d2" style="border-left-color:#257de0;"><h3>第 1 群・47 個月</h3><p>以 <b>103～108 年</b>為主，加上疫情月份<br>大型車＋聯結車占 <b>13.4%</b>，平均 24.4 億</p></div>
@@ -511,11 +560,46 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 11. 春節預測：回測 ======================= -->
+<!-- ======================= 11. 為什麼不用隨機森林 ======================= -->
+<section class="slide" aria-label="為什麼不用隨機森林">
+    <div class="plate"><h2>為什麼不用隨機森林？</h2></div>
+    <div class="kpost">11<small> / 16</small></div>
+    <div class="sec focus">⑤ 解譯與評估</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>過度配適＝學過頭：把考古題背得滾瓜爛熟，換一份新考卷就不會了</p>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:1010px; height:580px;"><img src="assets/model_overfit.png" alt="各模型訓練期與驗證期誤差率"></div>
+    <div class="side" style="left:1150px; top:250px; width:674px;">
+        <ul class="notes-list" style="gap:30px;">
+            <li class="reveal d2" style="font-size:28px;"><b>過度配適（學過頭）</b><br>隨機森林訓練期誤差率 <span class="hl">0.86%</span>，換成沒看過的年份變 <span class="hl">3.28%</span>；梯度提升 0.33% → 2.99%</li>
+            <li class="reveal d3" style="font-size:28px;"><b>不會延續成長趨勢（只會照舊）</b><br>樹模型只會取過去相似月份的平均，驗證期平均低估 <span class="hl">0.41 億</span>，Ridge（脊迴歸）只低估 0.08 億</li>
+            <li class="reveal d4" style="font-size:28px;"><b>資料太少（題目少就容易死背）</b><br>訓練只有 108 個月，幾百棵樹足以把雜訊也背下來</li>
+        </ul>
+    </div>
+    <p class="plate-sub reveal d5" style="top:868px; font-size:27px;">Ridge 訓練期 1.95%、驗證期 2.59%，差距小最穩定；KNN 迴歸驗證期 2.63% 接近，但一樣會低估、也無法用係數解釋</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 12. 模型結果 ======================= -->
+<section class="slide" aria-label="模型結果">
+    <div class="plate"><h2>模型結果：Ridge 迴歸（脊迴歸）</h2></div>
+    <div class="kpost">12<small> / 16</small></div>
+    <div class="sec focus">⑤ 解譯與評估</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>Ridge 迴歸（脊迴歸）＝加了煞車的線性迴歸，係數不會亂跳，預測比較穩</p>
+    <div class="side" style="left:96px; top:250px; width:420px; display:flex; flex-direction:column; gap:24px;">
+        <div class="post reveal"><b>1.89<small>%</small></b><span>誤差率＝每月平均猜錯幾 %（基準 2.75%）</span></div>
+        <div class="post reveal d1"><b>0.51<small> 億</small></b><span>MAE＝每月平均差幾億車公里</span></div>
+        <div class="post reveal d2"><b>32<small>%</small></b><span>比「直接抄去年同月」少錯的比例</span></div>
+    </div>
+    <div class="fig reveal d2" style="left:560px; top:250px; width:1264px; height:640px;"><img src="assets/model_best_test.png" alt="測試期實際值與預測值折線圖"></div>
+    <p class="plate-sub reveal d3" style="top:910px; left:100px; font-size:27px;">R²（模型解釋了多少起伏）只有 0.19：測試期每月只在 25.4～28.6 億之間，起伏太小，R² 本來就偏低；最大誤差在 113 年 10 月（高估 2.3 億）</p>
+    <div class="road"></div><div class="lane"></div>
+</section>
+
+<!-- ======================= 13. 春節預測回測 ======================= -->
 <section class="slide" aria-label="春節預測回測">
     <div class="plate"><h2>春節預測：114 年準不準？</h2></div>
+    <div class="kpost">13<small> / 16</small></div>
+    <div class="sec focus">⑤ 解譯與評估</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>回測＝假裝回到過去：只用 113 年以前的資料猜 114 年春節，再跟真的結果對答案</p>
-    <div class="kpost">11<small> / 16</small></div>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1190px; height:630px;"><img src="assets/spring_backtest.png" alt="歷年春節日均實際值與倍數法預測"></div>
     <div class="side" style="left:1326px; top:250px; width:498px; display:flex; flex-direction:column; gap:22px;">
         <div class="post reveal d2"><b>94.6<small>%</small></b><span>114 年春節準確率<br>預測每天 118.6、實際 112.5</span></div>
@@ -526,11 +610,12 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 12. 116 年春節預測 ======================= -->
+<!-- ======================= 14. 116 年春節預測 ======================= -->
 <section class="slide" aria-label="116 年春節預測">
     <div class="plate"><h2>116 年春節預測</h2></div>
+    <div class="kpost">14<small> / 16</small></div>
+    <div class="sec focus">知識</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>還沒發生的真預測：只用到 115 年 10 月底的資料，猜 116/2/4～2/10 這 7 天</p>
-    <div class="kpost">12<small> / 16</small></div>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1190px; height:610px;"><img src="assets/spring_116_daily.png" alt="116 年春節每日預測長條圖"></div>
     <div class="side" style="left:1326px; top:250px; width:498px; display:flex; flex-direction:column; gap:22px;">
         <div class="post reveal d2"><b>8.04<small> 億</small></b><span>7 天連假總車公里<br>可能範圍 7.75～8.32 億</span></div>
@@ -541,53 +626,22 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
     <div class="road"></div><div class="lane"></div>
 </section>
 
-<!-- ======================= 13. 遇到的困難與解決 ======================= -->
-<section class="slide" aria-label="遇到的困難與解決">
-    <div class="plate"><h2>遇到的困難與解決</h2></div>
-    <div class="kpost">13<small> / 16</small></div>
-    <div class="hard">
-        <div class="card reveal"><h3>105 年假日資料不見了</h3><p class="fix"><b>解決：</b>從網路檔案館找回人事總處官方原檔，逐項核對才使用</p></div>
-        <div class="card reveal d1"><h3>報表格式、表號年年改</h3><p class="fix"><b>解決：</b>用表格標題文字找表和欄位，不寫死儲存格位置</p></div>
-        <div class="card reveal d2"><h3>日曆放假只用底色標示</h3><p class="fix"><b>解決：</b>讀儲存格顏色判斷放假，再逐日核對星期</p></div>
-        <div class="card reveal d2"><h3>疫情讓車流掉了 34%</h3><p class="fix"><b>解決：</b>加入三級警戒天數標記，驗證時排除這 3 個月</p></div>
-        <div class="card reveal d3"><h3>測試期 R² 只有 0.19</h3><p class="fix"><b>解決：</b>查出是測試期起伏小，改看誤差率和比基準進步多少</p></div>
-        <div class="card reveal d4"><h3>KNN 正確率 83% 是假象</h3><p class="fix"><b>解決：</b>先扣掉成長趨勢再分類，改用 macro-F1（高中低分開算再平均）</p></div>
-    </div>
-    <div class="road"></div><div class="lane"></div>
-</section>
-
-<!-- ======================= 14. 應用面 ======================= -->
-<section class="slide" aria-label="應用面">
-    <div class="plate"><h2>應用面：可以做成什麼？</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>應用＝把預測結果變成實際的決定：誰會用、拿來做什麼</p>
-    <div class="kpost">14<small> / 16</small></div>
-    <div class="apps">
-        <div class="card reveal"><span class="use">用到：春節預測</span><h3>連假疏運規劃</h3><p>提前 3 個月估出連假總量和最塞的日子，預先安排交控人力、匝道儀控、高乘載時段</p></div>
-        <div class="card reveal d1"><span class="use done">✓ 已做成小工具（下一頁）</span><h3>用路人避塞建議</h3><p>做成 App 或推播：「除夕最空、初二～初四最塞」，建議大家錯開出發日</p></div>
-        <div class="card reveal d2"><span class="use">用到：KNN 高中低</span><h3>道路施工排程</h3><p>把養護、施工排在預測為「低車流」的月份，減少施工造成的塞車</p></div>
-        <div class="card reveal d2"><span class="use">用到：迴歸預測</span><h3>通行費收入預估</h3><p>ETC 按里程收費，車公里多、收入通常也多，可當編下個月預算的參考</p></div>
-        <div class="card reveal d3"><span class="use">用到：實際 vs. 預測</span><h3>異常警示</h3><p>實際比預測低很多（像疫情、颱風）就自動提醒，方便事後查原因</p></div>
-        <div class="card reveal d4"><span class="use">用到：k-means 分群</span><h3>貨運與路面規劃</h3><p>大車比例逐年下降，可追蹤貨運趨勢、評估路面維修（大車對路面磨損大）</p></div>
-    </div>
-    <p class="plate-sub reveal d5" style="top:920px; font-size:26px;">目前只有全國總量、以月和日為單位；真的要上線，還需要分路段、分方向、每小時的資料（例如 ETC 門架資料）</p>
-    <div class="road"></div><div class="lane"></div>
-</section>
-
-<!-- ======================= 15. 應用 demo ======================= -->
-<section class="slide" aria-label="應用 demo：春節避塞小工具">
-    <div class="plate"><h2>應用 demo：春節避塞小工具</h2></div>
-    <p class="plain-line reveal"><span class="ptag">白話</span>選方向、選日期 → 告訴你那天車多不多，再推薦前後 1～2 天比較順的日子</p>
+<!-- ======================= 15. 應用 ======================= -->
+<section class="slide" aria-label="應用">
+    <div class="plate"><h2>應用：避塞小工具與延伸</h2></div>
     <div class="kpost">15<small> / 16</small></div>
-    <div class="fig reveal d1" style="left:96px; top:250px; width:960px; height:720px; padding:14px;"><img src="assets/app_screenshot.png" alt="春節避塞小工具畫面"></div>
-    <div class="side" style="left:1100px; top:250px; width:724px;">
-        <ul class="notes-list">
-            <li class="reveal d2"><b>怎麼算</b><br>116 年春節日均（倍數法）× 109、110、113 年每天<span class="hl">南下／北上</span>的起伏</li>
-            <li class="reveal d3"><b>看到什麼</b><br>南下：初一、初二最塞<br>北上：初三～初五最塞<br>兩個方向的<span class="hl">除夕</span>都很空</li>
-            <li class="reveal d4"><b>準不準</b><br>每天起伏回測誤差約 <span class="hl">1.7%</span>（已知總量時）；總量準確率 114 年 94.6%</li>
-            <li class="reveal d5"><b>限制</b><br>全國、全天總量，不分路段和時段</li>
+    <div class="sec focus">知識</div>
+    <p class="plain-line reveal"><span class="ptag">白話</span>選方向、選日期 → 告訴你那天車多不多，再推薦前後 1～2 天比較順的日子</p>
+    <div class="fig reveal d1" style="left:96px; top:250px; width:900px; height:660px; padding:14px;"><img src="assets/app_screenshot.png" alt="春節避塞小工具畫面"></div>
+    <div class="side" style="left:1040px; top:250px; width:784px;">
+        <ul class="notes-list" style="gap:16px;">
+            <li class="reveal d2" style="font-size:26px;"><b>小工具怎麼算</b><br>116 年春節日均（倍數法）× 109、110、113 年每天<span class="hl">南下／北上</span>的起伏；回測誤差約 1.7%</li>
+            <li class="reveal d3" style="font-size:26px;"><b>看到什麼</b><br>南下初一、初二最塞；北上初三～初五最塞；兩個方向的<span class="hl">除夕</span>都很空</li>
         </ul>
+        <h3 class="reveal d4" style="margin:26px 0 12px; font-size:30px;">還可以發展成</h3>
+        <ul class="more reveal d4"><li><b>連假疏運</b>：提前 3 個月安排交控人力、匝道儀控</li><li><b>施工排程</b>：排在預測為「低車流」的月份</li><li><b>通行費預估</b>：當編下個月預算的參考</li><li><b>異常警示</b>：實際比預測低很多就自動提醒</li><li><b>貨運規劃</b>：追蹤大車比例、評估路面維修</li></ul>
     </div>
-    <p class="plate-sub reveal d5" style="top:930px; left:1104px; font-size:24px;">檔案：app/春節避塞小工具.html（瀏覽器直接開）</p>
+    <p class="plate-sub reveal d5" style="top:930px; font-size:24px;">檔案：app/春節避塞小工具.html（瀏覽器直接開）・目前只有全國總量；真的要上線，還需要分路段、分時段資料（例如 ETC 門架資料）</p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -595,13 +649,16 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(11,107,69,.5); 
 <section class="slide" aria-label="總結">
     <div class="plate"><h2>總結</h2></div>
     <div class="kpost">16<small> / 16</small></div>
-    <div class="sum four">
-        <div class="card reveal"><div class="big">1.89<small>%</small></div><div><h3>迴歸：能預測，誤差率 1.89%</h3><p>比「直接用去年同月」（2.75%）誤差少 32%；資料少時 RF、GB 會學過頭（過度配適），簡單模型反而最穩</p></div></div>
-        <div class="card reveal d1"><div class="big">0.48</div><div><h3>KNN：要先扣掉成長趨勢</h3><p>跟自己最近一年比再分高中低，macro-F1 0.48，贏過基準 0.36</p></div></div>
-        <div class="card reveal d2"><div class="big">k = 2</div><div><h3>k-means：早期 vs. 近年</h3><p>月份自然分成兩群，差別主要在大型車、聯結車的比例</p></div></div>
-        <div class="card reveal d3"><div class="big">94.6<small>%</small></div><div><h3>春節：114 年準確率 94.6%</h3><p>用每日資料＋倍數法事先預測；116 年春節 7 天約 8.04 億車公里，初二～初四最塞</p></div></div>
+    <div class="sec">總結</div>
+    <div class="kdd-sum">
+        <div class="card reveal d0"><span class="k">① 篩選</span><p>只用「當月開始前就知道」的資訊，預測當月延車公里</p></div>
+        <div class="card reveal d1"><span class="k">② 前置處理</span><p>144 個月沒有缺月、重複，加總和全年報表一致；標出疫情期間</p></div>
+        <div class="card reveal d2"><span class="k">③ 轉換</span><p>上個月、去年同月＋假日特徵；StandardScaler 只用訓練資料 fit</p></div>
+        <div class="card reveal d3"><span class="k">④ 資料採礦</span><p>迴歸（5 種比較）、KNN 分高中低、k-means 分群、春節倍數法</p></div>
+        <div class="card reveal d4"><span class="k">⑤ 解譯與評估</span><p>脊迴歸誤差 <span class="hl">1.89%</span>（基準 2.75%）・KNN macro-F1 <span class="hl">0.48</span>・k-means 分 <span class="hl">2</span> 群・114 年春節準確率 <span class="hl">94.6%</span></p></div>
+        <div class="card reveal d5"><span class="k">知識</span><p>116 年春節 7 天約 <span class="hl">8.04 億</span>車公里，初二～初四最塞 → 做成避塞小工具</p></div>
     </div>
-    <p class="limits reveal d4"><b>限制：</b>只有 144 個月、春節只有 13 年；三級警戒是事後才知道的標記；颱風、油價等沒有放進模型</p>
+    <p class="limits reveal d5" style="top:800px;"><b>限制：</b>只有 144 個月、春節只有 13 年；三級警戒是事後才知道的標記；颱風、油價等沒有放進模型</p>
     <div class="thanks reveal d5"><span>謝謝聆聽</span></div>
     <div class="road"></div><div class="lane"></div>
 </section>
@@ -673,7 +730,7 @@ class SlidePresentation {
 class InlineEditor {
     constructor() {
         this.isActive = false;
-        this.key = 'freeway-deck-v13';
+        this.key = 'freeway-deck-v15';
         this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .post span, .slide .post b, .slide .tag, .slide .timeline div, .slide .cover-foot span, .slide .cover-foot b, .slide .thanks span, .slide .corr-row span');
         // 有些環境（例如直接用 data: 開）不能用 localStorage，所以包 try，失敗就只是不自動存
         try {
