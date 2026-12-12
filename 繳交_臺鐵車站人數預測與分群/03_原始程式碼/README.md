@@ -35,11 +35,12 @@ pip install -r requirements.txt
 | 5 | `python src/build_features.py` | 建模特徵表：臺中站×月 `features_taichung.csv`、全國車站 `station_profile.csv` |
 | 6 | `python src/model_regression.py` | 迴歸：預測臺中各站下個月進站人數，和「去年同月」「上個月」比較 |
 | 6b | `python src/model_compare.py` | 5 種迴歸模型比較（線性、Ridge、KNN、隨機森林、梯度提升），選 Ridge 的依據 |
+| 6c | `python src/extra_figures.py` | 補充圖：相關係數熱力圖、特徵縮放比較（標準化 vs 最小最大值）、殘差圖 |
 | 7 | `python src/model_knn.py` | KNN：預測臺中各站下個月是旺月／平月／淡月，附混淆矩陣 |
 | 8 | `python src/model_kmeans.py` | k-means：全國 172 站分成 4 種車站類型，附手肘法、輪廓係數、地圖 |
 | 9 | `python src/holiday_forecast.py` | 連假預測：113→114、114→115 所有連續假期回測，115→116 春節預測（圖與表在 `outputs/`） |
 | 10 | `python src/make_report.py` | 產生 Word 書面報告 `report/臺鐵車站人數預測與分群_期末報告.docx` |
-| 11 | `python src/make_pptx.py` | 產生可匯入 Canva 的 PPTX 簡報（14 頁、照 KDD 五步驟、附講稿）；圖要先複製到 `slides/assets/` |
+| 11 | `python src/make_pptx.py` | 產生可匯入 Canva 的 PPTX 簡報（11 頁、4 分鐘報告版、照 KDD 五步驟、附計時講稿，講稿另存 `slides/講稿_4分鐘.md`）；圖要先複製到 `slides/assets/` |
 | 12 | `python src/download_timetable.py` | 下載臺鐵時刻表（116 春節前後＋一般日）到 `data/raw/臺鐵時刻表_116春節/`；網站只放約 60 天內的檔案 |
 | 13 | `python src/make_app.py` | 產生應用小工具 `app/春節疏運小工具.html`（資料由 `src/app_data.py` 準備） |
 | 14 | `python src/make_package.py` | 整理成可獨立繳交的資料夾 `繳交_臺鐵車站人數預測與分群/`（報告、簡報、程式、小工具） |

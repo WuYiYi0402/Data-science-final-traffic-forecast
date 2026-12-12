@@ -249,6 +249,9 @@ def load():
     r["reg_st"] = pd.read_csv(TABLE_DIR / "regression_by_station.csv", index_col=0)
     r["coef"] = pd.read_csv(TABLE_DIR / "regression_coefficients.csv", index_col=0).iloc[:, 0]
     r["ridge_cv"] = pd.read_csv(TABLE_DIR / "regression_ridge_cv.csv")
+    r["scale"] = pd.read_csv(TABLE_DIR / "scaling_compare.csv", index_col=0).iloc[:, 0]   # extra_figures.py
+    r["resid"] = pd.read_csv(TABLE_DIR / "regression_residuals_summary.csv", index_col=0)
+    r["knn_cv"] = pd.read_csv(TABLE_DIR / "knn_cv_scores.csv")
     r["cmp"] = pd.read_csv(TABLE_DIR / "model_comparison.csv", index_col=0)
     r["knn"] = pd.read_csv(TABLE_DIR / "knn_metrics.csv", index_col=0)
     r["knn_thr"] = pd.read_csv(TABLE_DIR / "knn_thresholds.csv")
@@ -419,6 +422,10 @@ def build():
           "但這一部分是假象：臺中站每月約 80 萬人，臺中港站只有幾千人，**大站本來就大**，所以不管哪個月都和「上個月」高度相關。"
           "日曆特徵的相關係數很小，原因也一樣：它們的作用被站與站之間上百倍的規模差異蓋過。"
           "因此第 4 章除了看整體 R²，也看「每一站」的誤差率，避免被很高的 R² 誤導。")
+    n_corr = rep.fig("corr_heatmap.png", "特徵之間的相關係數熱力圖（課本 13-1-3；藍＝正相關、紅＝負相關）", width_cm=13.5)
+    rep.p(f"圖 {n_corr} 把表 {rep.tab_no} 擴大成「每兩個特徵之間」的相關係數。除了第一列（和目標的關係），還看得出兩件事："
+          "**（1）上個月和去年同月人數彼此相關 0.96**，兩個線索幾乎說同一件事，一般線性迴歸的係數會互相拉扯，這是 3.4 節選 Ridge 的原因；"
+          "**（2）放假天數和春節天數相關 0.69**（有春節的月份放假天數就多），當月天數和春節天數是負相關（春節多在 28 天的二月）。")
 
     rep.h2("2.4 特徵縮放")
     rep.bullets([
@@ -429,6 +436,14 @@ def build():
         "**只用訓練資料 fit**：StandardScaler 包在 scikit-learn 的 Pipeline（多做的）裡，fit 時只看到訓練資料，"
         "再用同一組平均與標準差轉換測試資料，避免測試資料的資訊漏進訓練。k-means 是描述現況、不預測未來，因此用全部車站 fit。",
     ])
+    sc = R["scale"]
+    n_sc = rep.fig("scaling_compare.png", "特徵縮放比較：不縮放、最小最大值縮放（課本 13-2-2）、標準化（課本 13-2-1）", width_cm=16)
+    rep.p(f"**為什麼選標準化、不選最小最大值縮放？** 課本 13-2 介紹了兩種縮放方法，我們兩種都試，用 KNN 在模擬考（驗證期 2019～2023）的 macro-F1 比較（圖 {n_sc}）："
+          f"不縮放 {sc['不縮放']:.2f}、最小最大值縮放 {sc['最小最大值縮放']:.2f}、**標準化 {sc['標準化（StandardScaler）']:.2f} 最好**。"
+          "不縮放時，「當月天數」（28～31）、「三級警戒天數」（0～30）的數字大，距離幾乎由它們決定；"
+          "最小最大值縮放用「最小值、最大值」當尺，但「上個月相對值」有疫情、活動月份的極端值（0.09、3.89），"
+          "一般月份（0.8～1.2）全被擠在 0.2～0.3 之間，旺淡的差別反而看不出來；標準化用平均和標準差當尺，比較不受極端值影響。"
+          "迴歸與 k-means 也用同樣的標準化，前後一致。")
 
     # ---------------- 3. 資料集整理 ----------------
     rep.h1("3. 資料集整理")
@@ -567,6 +582,13 @@ def build():
           + "、".join(f"{s}（{v:.0f}%）" for s, v in worst.items())
           + "：臺中港、追分每天只有幾百人，多幾百人百分比就跳很大；大甲、臺中港在媽祖遶境期間又會暴增（見 4.4 節）。"
           "模型只知道日曆，不知道「這個月有沒有地方活動」，這是之後可以改進的方向。")
+    rs = R["resid"]
+    n_res = rep.fig("regression_residuals.png", "殘差圖（課本 15-3-4）：Ridge 迴歸測試期每站每月的（實際 − 預測）÷ 實際", width_cm=15.5)
+    rep.p(f"圖 {n_res} 是課本 15-3-4 的殘差圖：每一點是一站一個月，越靠近 0 越準。整體平均殘差 {rs.loc['全部', '平均殘差']:+.1f}%，"
+          "點大致平均分布在 0 的上下，**沒有一直猜太多或太少**；約 8 成的點在 ±10% 以內，臺中站（右邊藍點）全部在 ±13% 內。"
+          "散得最開的是左邊的小站，而**最大的 10 個誤差有 8 個落在海線 4 站（大甲、臺中港、日南、追分）的 4、5 月**——"
+          "正好是大甲媽祖遶境（每年 4 月）的季節：4 月人數暴增，模型猜太少；5 月模型參考「上個月」暴增的人數，又猜太多。"
+          "這和 4.4 節的活動尖峰站互相呼應，也說明加入「活動日期」特徵是最值得做的改進。")
     coef = R["coef"].sort_values(key=abs, ascending=False)
     n5 = rep.fig("regression_coefficients.png", "Ridge 迴歸標準化係數", width_cm=12.5)
     rep.p(f"圖 {n5} 是標準化後的係數，可以直接比較影響大小：最重要的是上個月人數（{coef['log_lag1_entries']:+.2f}）與去年同月人數"
@@ -589,6 +611,10 @@ def build():
                 "—" if pd.isna(r["驗證期 macro-F1（2019～2023）"]) else f"{r['驗證期 macro-F1（2019～2023）']:.2f}"]
                for i, r in R["knn"].iterrows()],
               [5.6, 3.2, 3.4, 3.4], "KNN 與基準的比較", align=["l", "c", "c", "c"])
+    kcv = R["knn_cv"]
+    n_k = rep.fig("knn_k_selection.png", "KNN 選 k：不同 k 的模擬考 macro-F1（課本 16-2-2、16-2-3 的做法）", width_cm=12.5)
+    rep.p(f"圖 {n_k} 照課本 16-2-2 用迴圈試 k = 1～41（只試奇數，避免投票平手）：k = 1 只看最像的 1 個例子，容易被雜訊帶走"
+          f"（{kcv.loc[kcv.k == 1, 'macro-F1'].iloc[0]:.2f}）；k = 5 最好（{kcv['macro-F1'].max():.2f}）；k 再大，鄰居裡混進不像的例子，分數慢慢下降。")
     n6 = rep.fig("knn_confusion.png", "混淆矩陣：KNN（左）與「和去年同月同一類」基準（右）")
     rep.p(f"KNN 在驗證期的 macro-F1（{knn['驗證期 macro-F1（2019～2023）']:.2f}）高於基準（{knn_b['驗證期 macro-F1（2019～2023）']:.2f}），"
           f"但到了測試期反而輸給基準（{knn['macro-F1']:.2f} 對 {knn_b['macro-F1']:.2f}），兩者都比「全部猜最多的那類」（正確率 {knn_maj['正確率']:.0%}）好。"
@@ -638,6 +664,7 @@ def build():
         ev.append([name, f"{med:,.0f}", f"{peak.idxmax():%Y/%-m/%-d}：進 {int(g.loc[peak.idxmax(), 'entries']):,}、出 {int(g.loc[peak.idxmax(), 'exits']):,}", event])
     rep.table(["車站", "平常每天進站（中位數）", "資料中的尖峰日", "同期事件（新聞查證）"], ev, [1.6, 3.2, 5, 6.2],
               "活動尖峰站的尖峰日與事件", align=["l", "r", "l", "l"])
+    rep.fig("event_peaks.png", "活動尖峰站每天進出站人數（2024～2025）：尖峰日期和新聞事件對得上", width_cm=15.5)
     gf = d[d.sta_name == "光復"]
     gy = gf.groupby(gf.date.dt.year).apply(lambda s: (s.entries + s.exits).sum(), include_groups=False)
     gf12 = gf.set_index("date").loc["2025-09-24":"2025-10-05"]
@@ -870,6 +897,7 @@ def build():
         ["5", "build_features.py", "建模特徵表", "features_taichung.csv、station_profile.csv"],
         ["6", "model_regression.py", "迴歸與基準比較", "regression_*.csv / .png"],
         ["6b", "model_compare.py", "5 種迴歸模型比較（選 Ridge 的依據）", "model_comparison.csv / .png"],
+        ["6c", "extra_figures.py", "補充圖：相關係數熱力圖、特徵縮放比較、殘差圖", "corr_heatmap、scaling_compare、regression_residuals.png"],
         ["7", "model_knn.py", "KNN 旺／平／淡月", "knn_*.csv / .png"],
         ["8", "model_kmeans.py", "k-means 車站分群", "kmeans_*.csv / .png"],
         ["9", "holiday_forecast.py", "連假預測：回測與 116 年春節", "holiday_*.csv / .png"],
@@ -905,10 +933,12 @@ def build():
         ["資料清理、存成 CSV／JSON", "第 5 章 5-1、5-2", "3.1、3.2 節"],
         ["Pandas 合併、分組加總、樞紐", "第 8 章", "日資料加總成月資料"],
         ["Matplotlib 折線圖、散佈圖、長條圖", "第 9 章", "第 4 章所有圖"],
-        ["相關係數", "第 13 章 13-1-3", "2.3 節表 2"],
+        ["相關係數、相關係數熱力圖", "第 13 章 13-1-3", "2.3 節"],
         ["資料標準化（StandardScaler）", "第 13 章 13-2-1（Z 分數見 12-2-2）", "2.4 節；迴歸、KNN、k-means"],
+        ["最小最大值縮放（拿來比較）", "第 13 章 13-2-2", "2.4 節圖"],
         ["遺漏值、重複資料", "第 13 章 13-3", "3.2 節（負數改缺值、0 重複）"],
         ["線性複迴歸、訓練／測試資料、MSE、R²", "第 15 章 15-3", "4.2 節"],
+        ["殘差圖", "第 15 章 15-3-4", "4.2 節圖"],
         ["KNN 分類、用迴圈選 k、交叉驗證", "第 16 章 16-2", "4.3 節"],
         ["混淆矩陣", "第 16 章", "4.3 節圖"],
         ["k-means 分群", "第 16 章 16-3", "4.4 節"],
