@@ -291,7 +291,7 @@ def spring_2027_chart(daily, summary):
         back = summary[(summary.範圍 == scope) & (summary.連假 == "春節") & (summary.預測年 < 2027)]["平均法每天誤差%"].mean() / 100
         x = np.arange(len(f))
         ax.fill_between(x, f.avg * (1 - back) / unit, f.avg * (1 + back) / unit, color=COLORS[1], alpha=0.15,
-                        label=f"參考範圍 ±{back*100:.0f}%（114、115 年回測誤差）")
+                        label=f"參考範圍 ±{back*100:.0f}%（114、115 年回測的每天誤差）")
         ax.plot(x, f.pred / unit, color=COLORS[1], lw=1.2, ls=":", label="脊迴歸")
         ax.plot(x, f.base / unit, color=TEXT_2, lw=1.2, ls="--", label="照抄 115 年春節（對齊除夕）")
         ax.plot(x, f.avg / unit, color=COLORS[1], lw=2.6, marker="o", ms=6, label="最後預測（兩者平均）")
