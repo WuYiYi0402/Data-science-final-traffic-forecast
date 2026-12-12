@@ -9,7 +9,7 @@
   4. 預測方式是「往前一個月」：預測某月時，已知上個月、去年同月的實際人數（同主題一）。
   5. 比較：
        基準 A「跟去年同月一樣」、基準 B「跟上個月一樣」、
-       線性迴歸、Ridge 迴歸（脊迴歸，alpha 用訓練期的時間序列交叉驗證挑）。
+       線性迴歸、脊迴歸（alpha 用訓練期的時間序列交叉驗證挑）。
   6. 評分換回「人數」：MAE（平均差幾人）、RMSE、R²，以及 MAPE（平均差幾 %）。
      因為大站小站差上百倍，另外看「每一站」的 MAPE，避免整體 R² 很高卻沒意義。
 
@@ -40,7 +40,7 @@ def scores(y, p):
 
 
 def pick_alpha(train):
-    """Ridge 的 alpha：在訓練期內做時間序列交叉驗證，看 log 誤差（三級警戒月份不評分）。"""
+    """脊迴歸的 alpha：在訓練期內做時間序列交叉驗證，看 log 誤差（三級警戒月份不評分）。"""
     rows = []
     for a in (0.01, 0.1, 1, 10, 100):
         err = []
@@ -61,7 +61,7 @@ def main():
 
     alpha, cv = pick_alpha(train)
     models = {"線性迴歸": make_pipeline(StandardScaler(), LinearRegression()),
-              "Ridge 迴歸（脊迴歸）": make_pipeline(StandardScaler(), Ridge(alpha=alpha))}
+              "脊迴歸": make_pipeline(StandardScaler(), Ridge(alpha=alpha))}
     pred = {"基準：跟去年同月一樣": test.lag12_entries.values, "基準：跟上個月一樣": test.lag1_entries.values}
     for name, m in models.items():
         m.fit(train[REG_FEATURES], train.log_entries)            # 只用訓練資料 fit（含縮放）
@@ -72,7 +72,7 @@ def main():
     lv3 = (test.covid_lv3_days == 0).values                      # 測試期沒有三級警戒，留著當檢查
     met.round(3).to_csv(TABLE_DIR / "regression_metrics.csv", encoding="utf-8-sig")
     cv.to_csv(TABLE_DIR / "regression_ridge_cv.csv", index=False, encoding="utf-8-sig")
-    print(f"\nRidge alpha（交叉驗證）＝ {alpha}\n" + cv.round(4).to_string(index=False))
+    print(f"\n脊迴歸 alpha（交叉驗證）＝ {alpha}\n" + cv.round(4).to_string(index=False))
     print("\n=== 測試期（2024/1～2026/11）整體 ===\n" + met.round(3).to_string())
 
     # 每一站的 MAPE

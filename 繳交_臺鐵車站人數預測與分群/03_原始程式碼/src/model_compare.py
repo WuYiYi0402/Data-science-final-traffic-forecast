@@ -1,10 +1,10 @@
 """
-步驟 5b：為什麼選 Ridge 迴歸？—— 和其他 4 種常見迴歸模型比一比
+步驟 5b：為什麼選脊迴歸？—— 和其他 4 種常見迴歸模型比一比
 
 輸入：data/processed/features_taichung.csv（步驟 4，經 common.load_model_table() 讀入）
 做法：
   1. 5 種模型用「完全相同」的特徵、目標（log 人數）、切分方式：
-       線性迴歸、Ridge 迴歸（脊迴歸）、KNN 迴歸、隨機森林、梯度提升。
+       線性迴歸、脊迴歸、KNN 迴歸、隨機森林、梯度提升。
      每種都包在 Pipeline 裡（StandardScaler → 模型），縮放只用訓練資料 fit。
   2. 挑模型只看「驗證期」：和 model_regression.py 一樣的時間序列交叉驗證，
      輪流把 2019～2023 年當驗證年，每次只用「更早的年份」訓練（三級警戒月份不評分）。
@@ -40,7 +40,7 @@ def make_models(alpha):
     """5 種模型；樹模型固定 random_state，結果才能重現。"""
     return {
         "線性迴歸": LinearRegression(),
-        "Ridge 迴歸": Ridge(alpha=alpha),
+        "脊迴歸": Ridge(alpha=alpha),
         "KNN 迴歸": KNeighborsRegressor(n_neighbors=10),
         "隨機森林": RandomForestRegressor(n_estimators=300, min_samples_leaf=2, random_state=0, n_jobs=-1),
         "梯度提升": GradientBoostingRegressor(n_estimators=300, max_depth=3, random_state=0),

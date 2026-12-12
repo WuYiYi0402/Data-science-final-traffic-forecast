@@ -210,7 +210,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin-top: 1
     <details open>
       <summary>做法</summary>
       <ul>
-        <li><b>全國、臺中市每天人數</b>：用 115 年的連續假期訓練 Ridge 迴歸，再和「照抄 115 年春節（對齊除夕）」取平均（114、115 年回測時，春節每天誤差最小的做法）。</li>
+        <li><b>全國、臺中市每天人數</b>：用 115 年的連續假期訓練脊迴歸，再和「照抄 115 年春節（對齊除夕）」取平均（114、115 年回測時，春節每天誤差最小的做法）。</li>
         <li><b>各車站</b>：臺中市每天合計 × 去年春節同位置那天該站所佔的比例；出站＝預測進站 × 該站那天的「出站 ÷ 進站」。</li>
         <li><b>平常一天</b>：2026 年 11 月每天平均（連假開始前至少 60 天的最近完整月份）。</li>
         <li><b>人潮等級</b>（預測 ÷ 平常）：<span class="chip l0">比平常少</span> 0.95 以下、<span class="chip l1">差不多</span> 0.95～1.10、<span class="chip l2">人多</span> 1.10～1.25、<span class="chip l3">爆量</span> 1.25 以上。</li>

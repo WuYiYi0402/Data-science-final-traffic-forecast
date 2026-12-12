@@ -18,7 +18,7 @@
 基準：直接猜「和去年同月同一類」。
 
 輸出：outputs/tables/knn_metrics.csv、knn_cv_scores.csv、knn_thresholds.csv、knn_predictions.csv
-      outputs/figures/knn_confusion.png、knn_k_selection.png
+      outputs/figures/knn_confusion.png、knn_confusion_slide.png（簡報版）、knn_k_selection.png
 執行方式：python src/model_knn.py
 """
 import numpy as np
@@ -130,6 +130,26 @@ def main():
     fig.suptitle("臺中市 23 站 × 測試期每個月：旺月／平月／淡月", x=0.02, ha="left", fontsize=13)
     fig.savefig(FIG_DIR / "knn_confusion.png")
     plt.close(fig)
+
+    # ---------- 簡報版：只畫 KNN，字放大；並算「猜錯的有幾成只差一級」 ----------
+    cm = confusion_matrix(test.cls, test.pred, labels=CLASSES)
+    wrong = cm.sum() - np.trace(cm)
+    near = sum(cm[i, j] for i in range(3) for j in range(3) if abs(i - j) == 1)   # 旺↔平、平↔淡
+    fig, ax = plt.subplots(figsize=(6.4, 5.6))
+    ax.imshow(cm, cmap=cmap, vmin=0, vmax=cm.max())
+    for i in range(3):
+        for j in range(3):
+            ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=22, fontweight="bold",
+                    color="white" if cm[i, j] > cm.max() * 0.6 else "#191919")
+    ax.set_xticks(range(3), CLASSES, fontsize=15)
+    ax.set_yticks(range(3), CLASSES, fontsize=15)
+    ax.set_xlabel("預測", fontsize=14)
+    ax.set_ylabel("實際", fontsize=14)
+    ax.grid(False)
+    ax.set_title(f"KNN（k={k}）：猜對 {np.trace(cm) / cm.sum():.0%}，猜錯的 {near / wrong:.0%} 只差一級", loc="left", fontsize=14)
+    fig.savefig(FIG_DIR / "knn_confusion_slide.png")
+    plt.close(fig)
+    print(f"猜錯 {wrong} 筆，其中 {near} 筆（{near / wrong:.0%}）只差一級")
 
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.plot(cv.k, cv["macro-F1"], marker="o", color=COLORS[0], ms=5)

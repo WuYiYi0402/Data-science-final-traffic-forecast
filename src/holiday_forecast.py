@@ -12,7 +12,7 @@
   - 每一天的人數 ÷「平常水準」＝倍數。例如平常一天 65 萬人、連假某天 85 萬人 → 倍數 1.31。
   - 平常水準＝連假開始前至少 60 天、最近一個完整月份的每天平均進站人數。
     （116 年春節 2027/2/4 開始，現在只有到 2026/11 的資料，所以回測也用同一條規則，公平比較）
-  - 用 Ridge 迴歸學「哪一種日子是幾倍」：前一天／第一天／中間／最後一天／後一天、
+  - 用脊迴歸學「哪一種日子是幾倍」：前一天／第一天／中間／最後一天／後一天、
     春節的除夕／初一／初二～初三、放假天數、是不是週末。只用前一年的連假訓練。
   - 預測人數＝預測倍數 × 新一年的平常水準。
   - 比較基準：「照抄去年同一個連假」＝每一天找去年同名連假同位置那天的倍數（春節對齊除夕）× 新一年的平常水準。
@@ -33,7 +33,7 @@ from common import PROCESSED, FIG_DIR, TABLE_DIR, COLORS, TEXT, TEXT_2, setup_pl
 LAST_DATE = pd.Timestamp("2026-11-30")          # 最後一天完整資料（2026/12 只有 12/1 一天）
 LEAD_DAYS = 60                                  # 平常水準要在連假開始前至少 60 天就知道
 SCOPES = {"全國": None, "臺中市": "臺中市"}
-ALPHAS = [0.3, 1, 3, 10, 30, 100]               # Ridge 懲罰強度候選（只用訓練年挑）
+ALPHAS = [0.3, 1, 3, 10, 30, 100]               # 脊迴歸懲罰強度候選（只用訓練年挑）
 # 颱風造成的異常日（查證：中央社 2026/10/22「颱風薔琵來襲 台鐵23日對號列車全線停駛」）
 TYPHOON_DAYS = {pd.Timestamp("2026-10-23"): "薔琵颱風", pd.Timestamp("2026-10-24"): "薔琵颱風"}
 TASKS = [(2024, 2025, "all"), (2025, 2026, "all"), (2026, 2027, "spring")]   # (訓練年, 預測年, 範圍)
@@ -256,7 +256,7 @@ def panel_chart(daily, year, scope, fname, title):
         x = np.arange(len(g))
         hol = g.pos.isin(["第一天", "中間", "最後一天"]).values
         ax.bar(x, g.actual / unit, color=np.where(hol, COLORS[0], "#b9cde6"), width=0.72, label="實際")
-        ax.plot(x, g.pred / unit, color=COLORS[1], lw=2, marker="o", ms=5, label="Ridge 迴歸預測")
+        ax.plot(x, g.pred / unit, color=COLORS[1], lw=2, marker="o", ms=5, label="脊迴歸預測")
         if g.base.notna().all():
             ax.plot(x, g.base / unit, color=TEXT_2, lw=1.4, ls="--", marker="s", ms=3.5, label="照抄去年同連假")
         ax.axhline(g.level.iloc[0] / unit, color=TEXT_2, lw=1, ls="--")
@@ -283,7 +283,7 @@ def panel_chart(daily, year, scope, fname, title):
 
 
 def spring_2027_chart(daily, summary):
-    """116 年春節：最後預測＝Ridge 和「照抄去年（對齊除夕）」的平均（回測時春節每天誤差最小）。"""
+    """116 年春節：最後預測＝脊迴歸和「照抄去年（對齊除夕）」的平均（回測時春節每天誤差最小）。"""
     fig, axes = plt.subplots(1, 2, figsize=(15, 5.8))
     for ax, scope in zip(axes, SCOPES):
         unit, uname = (1e4, "萬") if scope == "全國" else (1e3, "千")
@@ -292,7 +292,7 @@ def spring_2027_chart(daily, summary):
         x = np.arange(len(f))
         ax.fill_between(x, f.avg * (1 - back) / unit, f.avg * (1 + back) / unit, color=COLORS[1], alpha=0.15,
                         label=f"參考範圍 ±{back*100:.0f}%（114、115 年回測誤差）")
-        ax.plot(x, f.pred / unit, color=COLORS[1], lw=1.2, ls=":", label="Ridge 迴歸")
+        ax.plot(x, f.pred / unit, color=COLORS[1], lw=1.2, ls=":", label="脊迴歸")
         ax.plot(x, f.base / unit, color=TEXT_2, lw=1.2, ls="--", label="照抄 115 年春節（對齊除夕）")
         ax.plot(x, f.avg / unit, color=COLORS[1], lw=2.6, marker="o", ms=6, label="最後預測（兩者平均）")
         ax.axhline(f.level.iloc[0] / unit, color=TEXT_2, lw=1, ls=":")

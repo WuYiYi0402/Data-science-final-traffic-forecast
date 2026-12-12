@@ -4,19 +4,22 @@
   1. 相關係數熱力圖（課本 13-1-3）：迴歸特徵兩兩之間、以及和目標的相關係數（只用訓練資料）。
   2. 特徵縮放比較（課本 13-2）：同樣的 KNN 特徵「不縮放／最小最大值縮放／標準化」長什麼樣子，
      以及 KNN 在模擬考（驗證期 2019～2023）的 macro-F1，說明為什麼選標準化（StandardScaler）。
-  3. 殘差圖（課本 15-3-4）：Ridge 迴歸測試期每一站每一個月的「實際 − 預測」，看誤差有沒有偏一邊、哪些站特別不準。
+  3. 殘差圖（課本 15-3-4）：脊迴歸測試期每一站每一個月的「實際 − 預測」，看誤差有沒有偏一邊、哪些站特別不準。
 
 輸入：data/processed/features_taichung.csv（透過 common.load_model_table）、outputs/tables/regression_predictions.csv
-輸出：outputs/figures/corr_heatmap.png、scaling_compare.png、regression_residuals.png
-      outputs/tables/scaling_compare.csv、regression_residuals_summary.csv
+輸出：outputs/figures/corr_heatmap.png（報告）、corr_heatmap_slide.png（簡報，只留重點特徵）、scaling_compare.png、regression_residuals.png
+      outputs/tables/scaling_compare.csv、regression_residuals_summary.csv、ridge_vs_linear_coef.csv（線性迴歸 vs 脊迴歸係數穩定度）
 執行方式：python src/extra_figures.py（要先跑 model_regression.py）
 """
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import f1_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+from model_regression import VALID_YEARS as REG_VALID_YEARS, pick_alpha
 
 import model_knn as mk
 from common import COLORS, FIG_DIR, REG_FEATURES, TABLE_DIR, TEXT_2, load_model_table, setup_plot
@@ -27,26 +30,34 @@ ZH = {"log_entries": "當月進站人數（目標）", "log_lag1_entries": "上�
       "spring_days": "當月春節天數", "spring_days_lag12": "去年同月春節天數", "days_in_month": "當月天數",
       "covid_lv3_days": "當月三級警戒天數", "covid_lv3_days_lag1": "上月三級警戒天數", "covid_lv3_days_lag12": "去年同月三級警戒天數",
       "month": "月份", "rel_lag1": "上個月相對值", "rel_lag12": "去年同月相對值"}
+# 簡報版熱力圖用的短名稱
+ZH_SHORT = {"log_entries": "當月人數（目標）", "log_lag1_entries": "上個月人數", "log_lag12_entries": "去年同月人數",
+            "holiday_days": "放假天數", "spring_days": "春節天數", "days_in_month": "當月天數", "covid_lv3_days": "三級警戒天數"}
 
 
-def corr_heatmap(plt, train):
-    """圖 1：相關係數熱力圖。藍＝正相關、紅＝負相關、白＝幾乎無關（顏色以 0 為中心）。"""
-    cols = ["log_entries"] + REG_FEATURES
+def corr_heatmap(plt, train, cols=None, out="corr_heatmap.png", size=(8.2, 7.2), font=(11, 9.5), short=False):
+    """圖 1：相關係數熱力圖。藍＝正相關、紅＝負相關、白＝幾乎無關（顏色以 0 為中心）。
+    報告用全部特徵；簡報用 short=True，只留 7 個重點、字放大，投影時才看得清楚。"""
+    cols = cols or ["log_entries"] + REG_FEATURES
     c = train[cols].corr()
-    fig, ax = plt.subplots(figsize=(8.2, 7.2))   # 圖小一點、字相對大一點，放進簡報也看得清楚
+    fig, ax = plt.subplots(figsize=size)
     im = ax.imshow(c.values, cmap="RdBu", vmin=-1, vmax=1)
-    names = [ZH[x] for x in cols]
-    ax.set_xticks(range(len(cols)), names, rotation=50, ha="right", fontsize=11)
-    ax.set_yticks(range(len(cols)), names, fontsize=11)
+    names = [ZH_SHORT.get(x, ZH[x]) if short else ZH[x] for x in cols]
+    ax.set_xticks(range(len(cols)), names, rotation=45 if short else 50, ha="right", fontsize=font[0])
+    ax.set_yticks(range(len(cols)), names, fontsize=font[0])
     ax.grid(False)
     for i in range(len(cols)):
         for j in range(len(cols)):
             v = c.values[i, j]
-            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=9.5,
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=font[1],
+                    fontweight="bold" if short else "normal",
                     color="white" if abs(v) > 0.6 else "#191919")
-    ax.set_title("特徵之間的相關係數（訓練資料 2015～2023，人數都取 log）", loc="left")
-    fig.colorbar(im, ax=ax, shrink=0.75, label="相關係數（−1～1）")
-    fig.savefig(FIG_DIR / "corr_heatmap.png")
+    ax.set_title("特徵之間的相關係數（訓練資料 2015～2023" + ("）" if short else "，人數都取 log）"),
+                 loc="left", fontsize=font[0] + 2 if short else None)
+    cb = fig.colorbar(im, ax=ax, shrink=0.75)
+    if not short:
+        cb.set_label("相關係數（−1～1）")
+    fig.savefig(FIG_DIR / out)
     plt.close(fig)
     return c
 
@@ -101,7 +112,7 @@ def scaling_compare(plt):
 def residual_plot(plt):
     """圖 3：殘差圖。殘差％＝（實際 − 預測）÷ 實際；越靠近 0 越準，平均分布在 0 上下代表沒有偏一邊。"""
     p = pd.read_csv(TABLE_DIR / "regression_predictions.csv")
-    pred = p["Ridge 迴歸（脊迴歸）"]
+    pred = p["脊迴歸"]
     p["res_pct"] = (p.entries - pred) / p.entries * 100
     p["pred"] = pred
     fig, ax = plt.subplots(figsize=(10, 5.2))
@@ -121,7 +132,7 @@ def residual_plot(plt):
         ax.annotate(f"{r.sta_name} {r.year}/{r.month}：{r.res_pct:+.0f}%（超出圖外）", (r.pred, yv[_]),
                     xytext=(8, 6), textcoords="offset points", fontsize=9, color=COLORS[1])
     ax.set_xscale("log")
-    ax.set_xlabel("Ridge 預測的當月進站人數（對數刻度）")
+    ax.set_xlabel("脊迴歸預測的當月進站人數（對數刻度）")
     ax.set_ylabel("殘差（實際 − 預測）÷ 實際（%）")
     within = (p.res_pct.abs() <= 10).mean()
     top10 = int(matsu[p.res_pct.abs().nlargest(10).index].sum())   # 最大的 10 個誤差裡，有幾個是媽祖遶境的月份
@@ -139,13 +150,36 @@ def residual_plot(plt):
     return within, p.res_pct.mean(), top10
 
 
+def coef_stability(train):
+    """表：為什麼選脊迴歸而不是線性迴歸？兩者誤差幾乎一樣，所以看「係數穩不穩」。
+    模擬考每一年都重新訓練一次，看「上個月」「去年同月」兩個係數跳動多少（標準差越小越穩）。"""
+    alpha, _ = pick_alpha(train)
+    pick = ["log_lag1_entries", "log_lag12_entries"]
+    rows = []
+    for name, M in [("線性迴歸（課本）", LinearRegression()), (f"脊迴歸（alpha={alpha:g}）", Ridge(alpha=alpha))]:
+        cs = []
+        for vy in REG_VALID_YEARS:
+            t = train[train.year < vy]
+            m = make_pipeline(StandardScaler(), M).fit(t[REG_FEATURES], t.log_entries)
+            cs.append([m[-1].coef_[REG_FEATURES.index(c)] for c in pick])
+        cs = np.array(cs)
+        for k, c in enumerate(pick):
+            rows.append({"模型": name, "係數": ZH[c], "最小": cs[:, k].min(), "最大": cs[:, k].max(), "標準差": cs[:, k].std()})
+    out = pd.DataFrame(rows).round(3)
+    out.to_csv(TABLE_DIR / "ridge_vs_linear_coef.csv", index=False, encoding="utf-8-sig")
+    return out
+
+
 def main():
     plt = setup_plot()
     f = load_model_table()
     train = f[f.split == "train"]
     c = corr_heatmap(plt, train)
+    # 簡報版：只留目標＋6 個重點特徵，字放大
+    corr_heatmap(plt, train, cols=list(ZH_SHORT), out="corr_heatmap_slide.png", size=(7.4, 6.6), font=(15, 15), short=True)
     print("和目標的相關係數：", c["log_entries"].drop("log_entries").round(2).to_dict())
     print("上個月 vs 去年同月：", round(c.loc["log_lag1_entries", "log_lag12_entries"], 3))
+    print("係數穩定度（模擬考每年重訓）：\n", coef_stability(train).to_string(index=False))
     score = scaling_compare(plt)
     print("KNN 模擬考 macro-F1：", {k: round(v, 3) for k, v in score.items()})
     within, bias, top10 = residual_plot(plt)

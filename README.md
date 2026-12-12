@@ -34,8 +34,8 @@ pip install -r requirements.txt
 | 4 | `python src/build_monthly.py` | 每日資料加總成「一站一個月一列」`tra_monthly.csv` |
 | 5 | `python src/build_features.py` | 建模特徵表：臺中站×月 `features_taichung.csv`、全國車站 `station_profile.csv` |
 | 6 | `python src/model_regression.py` | 迴歸：預測臺中各站下個月進站人數，和「去年同月」「上個月」比較 |
-| 6b | `python src/model_compare.py` | 5 種迴歸模型比較（線性、Ridge、KNN、隨機森林、梯度提升），選 Ridge 的依據 |
-| 6c | `python src/extra_figures.py` | 補充圖：相關係數熱力圖、特徵縮放比較（標準化 vs 最小最大值）、殘差圖 |
+| 6b | `python src/model_compare.py` | 5 種迴歸模型比較（線性、脊迴歸、KNN、隨機森林、梯度提升），選脊迴歸的依據 |
+| 6c | `python src/extra_figures.py` | 補充圖：相關係數熱力圖（報告版＋簡報版）、特徵縮放比較（標準化 vs 最小最大值）、殘差圖；線性迴歸 vs 脊迴歸係數穩定度表 |
 | 7 | `python src/model_knn.py` | KNN：預測臺中各站下個月是旺月／平月／淡月，附混淆矩陣 |
 | 8 | `python src/model_kmeans.py` | k-means：全國 172 站分成 4 種車站類型，附手肘法、輪廓係數、地圖 |
 | 9 | `python src/holiday_forecast.py` | 連假預測：113→114、114→115 所有連續假期回測，115→116 春節預測（圖與表在 `outputs/`） |
@@ -49,10 +49,10 @@ pip install -r requirements.txt
 
 | 方法 | 結果 | 對照基準 |
 |---|---|---|
-| Ridge 迴歸（脊迴歸） | MAPE 8.1%、MAE 每站每月差約 5,650 人；23 站中 18 站比基準準 | 跟去年同月一樣：MAPE 9.0%、MAE 7,540 人 |
+| 脊迴歸 | MAPE 8.1%、MAE 每站每月差約 5,650 人；23 站中 18 站比基準準 | 跟去年同月一樣：MAPE 9.0%、MAE 7,540 人 |
 | KNN（k=5，旺／平／淡月） | 正確率 59%、macro-F1 0.58 | 和去年同月同一類：62%、0.63（**測試期基準比較好**；驗證期 KNN 0.58 勝基準 0.52） |
 | k-means（k=4） | 通勤站 86、假日／返鄉站 46、大型轉運站 34、活動尖峰站 6 | 輪廓係數 0.32（k=2～4 差不多，依手肘選 4） |
-| 5 種迴歸模型比較（選 Ridge 的依據） | 驗證期 MAPE：Ridge 14.7% 最低；隨機森林訓練 5.9% → 驗證 15.9%（背答案） | 跟去年同月一樣：驗證期 23.9% |
+| 5 種迴歸模型比較（選脊迴歸的依據） | 驗證期 MAPE：脊迴歸 14.7% 最低；隨機森林訓練 5.9% → 驗證 15.9%（背答案） | 跟去年同月一樣：驗證期 23.9% |
 | 116 春節加開班次（粗估） | 約 190 班（範圍 50～330），照 115 年加開比例換算 | 回測 115 年多估 24～34%，只當量級參考 |
 
 
