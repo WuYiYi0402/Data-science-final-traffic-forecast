@@ -523,10 +523,10 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
         <div class="card reveal d2"><div class="hd"><span class="q-tag">猜類別</span><b class="wm2">KNN</b></div><p>下個月是旺、平、淡月？找最像的 5 個例子來投票</p></div>
         <div class="card reveal d3"><div class="hd"><span class="q-tag">沒有答案</span><b class="wm2">k-means</b></div><p>全國車站分幾種？電腦自己分堆，群數看手肘法<span class="xtra" title="課本沒教、我們多做的">★</span></p></div>
     </div>
-    <div class="fig reveal d2" style="left:1030px; top:250px; width:794px; height:400px; padding:12px;"><img src="assets/model_comparison.png" alt="5 種迴歸模型的訓練期與驗證期誤差率"></div>
+    <div class="fig reveal d2" style="left:1030px; top:250px; width:794px; height:400px; padding:12px;"><img src="assets/model_comparison_slide.png" alt="5 種迴歸模型：背過的資料 vs 沒看過的年份"></div>
     <p class="plate-sub reveal d3" style="top:662px; left:1034px; width:790px; font-size:23px; line-height:1.4;"><b style="color:var(--ink)">不選隨機森林、梯度提升</b>：背過的很準、沒看過的就變差（背答案）<br><b style="color:var(--ink)">不選 KNN 迴歸</b>：誤差最大</p>
     <div class="timeline reveal d4" style="top:746px; height:112px;"><div class="tl-drop">2014<small>缺前一年日曆</small></div><div class="tl-train">訓練 2015～2023 年<small>挑模型、調參數都只用這段，逐年模擬考<span class="xtra" title="課本沒教、我們多做的">★</span></small></div><div class="tl-test">測試 35 個月<small>2024/1～2026/11</small></div></div>
-    <p class="plate-sub reveal d5" style="top:884px;">共同原則：每個方法都要贏過最簡單的猜法 → <b style="color:var(--ink)">照抄去年同月</b><span class="xtra" title="課本沒教、我們多做的">★</span></p>
+    <p class="plate-sub reveal d5" style="top:884px;">共同原則：每個方法都拿來和最簡單的猜法比 → <b style="color:var(--ink)">照抄去年同月</b><span class="xtra" title="課本沒教、我們多做的">★</span></p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -537,7 +537,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>KNN＝找最像的 k 個例子投票（右上：k＝5 最好）；旺淡＝跟這一站自己過去 12 個月比</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:720px; height:610px; padding:14px;"><img src="assets/knn_confusion_slide.png" alt="KNN 混淆矩陣"></div>
-    <div class="fig reveal d2" style="left:856px; top:250px; width:620px; height:360px; padding:10px;"><img src="assets/knn_k_selection.png" alt="KNN 不同 k 的模擬考分數"></div>
+    <div class="fig reveal d2" style="left:856px; top:250px; width:968px; height:360px; padding:10px;"><img src="assets/knn_k_selection_slide.png" alt="KNN 不同 k 的模擬考分數"></div>
     <div class="side" style="left:856px; top:640px; width:968px;">
         <ul class="notes-list" style="gap:16px;">
             <li class="reveal d3" style="font-size:27px;"><b>選 k</b>：試 k＝1～41，<span class="hl">k＝5</span> 模擬考最好（上圖）</li>

@@ -330,7 +330,7 @@ def build():
         text(s, 124, y + 22, tw, 44, tag, size=24, bold=True, align="c", anchor="m")
         text(s, 124 + tw + 18, y + 14, 700, 60, [m], size=38, bold=True, color=SIGN, anchor="m")   # 選用的方法
         text(s, 124, y + 86, 860, 50, [d], size=26)
-    picture(s, "model_comparison.png", 1030, 250, 794, 400, pad=12)
+    picture(s, "model_comparison_slide.png", 1030, 250, 794, 400, pad=12)
     text(s, 1034, 662, 790, 70, [[("不選隨機森林、梯度提升", K), ("：背過的很準、沒看過的就變差（背答案）", {})], [("不選 KNN 迴歸", K), ("：誤差最大", {})]],
          size=23, color=MUTED, spacing=1.35)
     # 下方：資料怎麼切（依時間，不打散）
@@ -342,7 +342,7 @@ def build():
     text(s, 266, 748, 1250, 108, ["訓練 2015～2023 年", [("挑模型、調參數都只用這段，逐年模擬考", {"size": 24, "bold": False}), ("★", {"size": 24, "color": LANE, "sup": True})]],
          size=30, bold=True, color=WHITE, anchor="m")
     text(s, 1562, 748, 250, 108, ["測試 35 個月", [("2024/1～2026/11", {"size": 24, "bold": False})]], size=30, bold=True, anchor="m")
-    text(s, 100, 884, 1720, 50, [[('共同原則：每個方法都要贏過最簡單的猜法 → ', {}), ('照抄去年同月', {'bold': True, 'color': '1D2321'}), ('★', X)]], size=28, color=MUTED)
+    text(s, 100, 884, 1720, 50, [[('共同原則：每個方法都拿來和最簡單的猜法比 → ', {}), ('照抄去年同月', {'bold': True, 'color': '1D2321'}), ('★', X)]], size=28, color=MUTED)
     road(s)
     notes(s, "【約 25 秒】選方法先看問題：猜數字用迴歸、猜類別用 KNN、沒有答案用 k-means。迴歸我們比了 5 種：隨機森林和梯度提升背過的資料很準，沒看過的就變差，等於在背答案；KNN 迴歸誤差最大；脊迴歸最穩也最準，所以選它。資料依時間切，2024 以後只拿來考試。")
 
@@ -350,7 +350,7 @@ def build():
     s = new(); plate(s, "KNN：旺淡月猜對 6 成，錯也只差一級", 6, "④ 資料採礦")
     plain_line(s, "KNN＝找最像的 k 個例子投票（右上：k＝5 最好）；旺淡＝跟這一站自己過去 12 個月比")
     picture(s, "knn_confusion_slide.png", 96, 250, 720, 610, pad=14)
-    picture(s, "knn_k_selection.png", 856, 250, 620, 360, pad=10)
+    picture(s, "knn_k_selection_slide.png", 856, 250, 968, 360, pad=10)
     bullets(s, 856, 640, 968, [
         ("選 k", [("試 k＝1～41，", {}), ("k＝5", G), (" 模擬考最好（上圖）", {})]),
         ("猜對 59%", "全部猜「平月」只有 49%"),

@@ -7,7 +7,7 @@
   3. 殘差圖（課本 15-3-4）：脊迴歸測試期每一站每一個月的「實際 − 預測」，看誤差有沒有偏一邊、哪些站特別不準。
 
 輸入：data/processed/features_taichung.csv（透過 common.load_model_table）、outputs/tables/regression_predictions.csv
-輸出：outputs/figures/corr_heatmap.png（報告）、corr_heatmap_slide.png（簡報，只留重點特徵）、scaling_compare.png、regression_residuals.png
+輸出：outputs/figures/corr_heatmap.png（報告）、corr_heatmap_slide.png（簡報，只留重點特徵）、model_comparison_slide.png、knn_k_selection_slide.png（簡報版）、scaling_compare.png、regression_residuals.png
       outputs/tables/scaling_compare.csv、regression_residuals_summary.csv、ridge_vs_linear_coef.csv（線性迴歸 vs 脊迴歸係數穩定度）
 執行方式：python src/extra_figures.py（要先跑 model_regression.py）
 """
@@ -170,6 +170,50 @@ def coef_stability(train):
     return out
 
 
+def slide_charts(plt):
+    """簡報版圖（字放大、只留重點）：5 種迴歸模型比較、KNN 選 k。直接讀結果表，不重跑模型。"""
+    # 圖 A：訓練期 vs 驗證期——兩條差越多＝越會背答案
+    mc = pd.read_csv(TABLE_DIR / "model_comparison.csv", index_col=0).drop(index="基準：跟去年同月一樣")
+    order = ["脊迴歸", "線性迴歸", "梯度提升", "隨機森林", "KNN 迴歸"]          # 由上到下
+    note = {"脊迴歸": "最穩、最準", "線性迴歸": "和脊迴歸差不多", "梯度提升": "背答案", "隨機森林": "背答案", "KNN 迴歸": "誤差最大"}
+    mc = mc.loc[order[::-1]]
+    fig, ax = plt.subplots(figsize=(8.4, 4.5))
+    yy = np.arange(len(mc)); h = 0.38
+    ax.barh(yy + h / 2, mc["訓練期 MAPE（%）"], height=h - 0.04, color=COLORS[0], label="背過的資料（訓練期）")
+    ax.barh(yy - h / 2, mc["驗證期 MAPE（%）"], height=h - 0.04, color=COLORS[1], label="沒看過的年份（模擬考）")
+    for y, name in zip(yy, mc.index):
+        v = mc.loc[name].max()
+        ax.text(v + 0.4, y, note[name], va="center", fontsize=15, fontweight="bold",
+                color=COLORS[1] if note[name] == "背答案" else "#191919")
+    ax.set_yticks(yy, mc.index, fontsize=16)
+    ax.set_xlabel("誤差率（%），越短越準", fontsize=14)
+    ax.tick_params(axis="x", labelsize=12)
+    ax.set_xlim(0, mc.values.max() * 1.45)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, fontsize=14, frameon=False)   # 圖例放上面，不擋長條
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "model_comparison_slide.png")
+    plt.close(fig)
+
+    # 圖 B：KNN 選 k
+    cv = pd.read_csv(TABLE_DIR / "knn_cv_scores.csv")
+    best = cv.loc[cv["macro-F1"].idxmax()]
+    fig, ax = plt.subplots(figsize=(9.6, 3.6))   # 扁長，填滿簡報右側空間
+    ax.plot(cv.k, cv["macro-F1"], marker="o", color=COLORS[0], ms=6, lw=2.2)
+    ax.scatter([best.k], [best["macro-F1"]], s=220, facecolor="none", edgecolor=COLORS[1], lw=3, zorder=3)
+    ax.annotate(f"k = {int(best.k)} 最好", (best.k, best["macro-F1"]), xytext=(14, -6), textcoords="offset points",
+                fontsize=17, fontweight="bold", color=COLORS[1])
+    ax.set_xlabel("k（找幾個最像的例子）", fontsize=14)
+    ax.set_ylabel("模擬考分數", fontsize=14)
+    ax.tick_params(labelsize=12)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "knn_k_selection_slide.png")
+    plt.close(fig)
+
+
 def main():
     plt = setup_plot()
     f = load_model_table()
@@ -182,6 +226,7 @@ def main():
     print("係數穩定度（模擬考每年重訓）：\n", coef_stability(train).to_string(index=False))
     score = scaling_compare(plt)
     print("KNN 模擬考 macro-F1：", {k: round(v, 3) for k, v in score.items()})
+    slide_charts(plt)
     within, bias, top10 = residual_plot(plt)
     print(f"殘差：{within:.1%} 在 ±10% 內；平均殘差 {bias:+.1f}%；最大 10 個誤差有 {top10} 個在媽祖遶境月份")
 
