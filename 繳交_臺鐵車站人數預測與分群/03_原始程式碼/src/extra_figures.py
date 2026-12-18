@@ -4,11 +4,15 @@
   1. 相關係數熱力圖（課本 13-1-3）：迴歸特徵兩兩之間、以及和目標的相關係數（只用訓練資料）。
   2. 特徵縮放比較（課本 13-2）：同樣的 KNN 特徵「不縮放／最小最大值縮放／標準化」長什麼樣子，
      以及 KNN 在模擬考（驗證期 2019～2023）的 macro-F1，說明為什麼選標準化（StandardScaler）。
+  2b. 相關分析：每個特徵和目標的皮爾森相關係數 r、決定係數 R²（＝r²）、正負與強弱判讀、白話原因；
+      另外算「同一站自己比」（扣掉大站小站的差別）。
+  2c. 前處理前後：標準化（Z-score）與正規化（最小最大值）前後的平均、標準差、最小、最大；
+      以「上個月進站人數」畫出 原始 → log → 標準化 → 正規化 的分布。
   3. 殘差圖（課本 15-3-4）：脊迴歸測試期每一站每一個月的「實際 − 預測」，看誤差有沒有偏一邊、哪些站特別不準。
 
 輸入：data/processed/features_taichung.csv（透過 common.load_model_table）、outputs/tables/regression_predictions.csv
-輸出：outputs/figures/corr_heatmap.png（報告）、corr_heatmap_slide.png（簡報，只留重點特徵）、model_comparison_slide.png、knn_k_selection_slide.png（簡報版）、scaling_compare.png、regression_residuals.png
-      outputs/tables/scaling_compare.csv、regression_residuals_summary.csv、ridge_vs_linear_coef.csv（線性迴歸 vs 脊迴歸係數穩定度）
+輸出：outputs/figures/corr_heatmap.png（報告）、corr_heatmap_slide.png（簡報，只留重點特徵）、model_comparison_slide.png、knn_k_selection_slide.png（簡報版）、scaling_compare.png、regression_residuals.png、preprocess_steps.png（報告）、preprocess_slide.png（簡報）
+      outputs/tables/correlation_r_r2.csv（皮爾森 r 與 R²）、scaling_before_after.csv（縮放前後）、scaling_compare.csv、regression_residuals_summary.csv、ridge_vs_linear_coef.csv（線性迴歸 vs 脊迴歸係數穩定度）
 執行方式：python src/extra_figures.py（要先跑 model_regression.py）
 """
 import numpy as np
@@ -214,6 +218,113 @@ def slide_charts(plt):
     plt.close(fig)
 
 
+# ---------- 相關分析：皮爾森相關係數 r 與決定係數 R² ----------
+def strength(r):
+    """相關強度的判讀（常用的經驗法則）：|r| ≥ 0.7 強、0.4～0.7 中度、0.1～0.4 弱、< 0.1 幾乎無相關。"""
+    a = abs(round(r, 2))
+    if a < 0.1:
+        return "幾乎無相關"
+    level = "強" if a >= 0.7 else ("中度" if a >= 0.4 else "弱")
+    return f"{level}{'正' if r > 0 else '負'}相關"
+
+
+# 每個特徵「為什麼」是這樣的關係（白話）
+WHY = {
+    "log_lag1_entries": "人潮有慣性：這個月人多，下個月通常也多。整體的 r 有一部分來自「大站一直大、小站一直小」，"
+                        "同一站自己比仍是強正相關",
+    "log_lag12_entries": "寒暑假、連假等季節規律每年重複；但疫情前後幾年人數變化大，同一站自己比就降到中度",
+    "holiday_days": "放假多的月份，返鄉、觀光站人多，但通勤站人少，兩者互相抵銷，所以關係很弱",
+    "holiday_days_lag12": "去年的放假天數本身不影響今年人數；它的用處是和今年比，校正「去年同月人數」",
+    "spring_days": "春節時返鄉站人多、通勤站人少，互相抵銷",
+    "spring_days_lag12": "用處是告訴模型「去年同月有沒有春節」，讓「去年同月人數」可以校正",
+    "days_in_month": "每月只差 1～3 天（約 3～10%），比站與站、月與月的差別小太多",
+    "covid_lv3_days": "2021 年三級警戒時大家不出門，人數掉一半以上；但只有 3 個月，全部一起看不明顯，"
+                      "同一站自己比就看得出是負相關",
+    "covid_lv3_days_lag1": "上個月在三級警戒，這個月剛解封，人數還沒回來",
+    "covid_lv3_days_lag12": "去年同月在三級警戒的月份（2022 年 5～7 月），人數也還沒完全恢復",
+}
+
+
+def corr_r2_table(train):
+    """皮爾森相關係數 r 和決定係數 R²（＝r²）：每個特徵 vs 目標（log 當月進站人數），只用訓練資料。
+
+    r：兩個變數「一起變」的程度，-1～+1；正＝一個多另一個也多，負＝一個多另一個少，0＝沒有直線關係。
+    R²：只用這一個特徵畫一條直線，能解釋目標變化的幾成（0～1）。
+    「同一站自己比」：每一站先減掉自己的平均（扣掉大站、小站的差別），看的是同一站裡面的關係。
+    """
+    y = "log_entries"
+    w = train.copy()
+    for c in [y] + REG_FEATURES:
+        w[c] = train[c] - train.groupby("sta_name")[c].transform("mean")   # 減掉每站自己的平均
+    rows = []
+    for c in REG_FEATURES:
+        r = train[c].corr(train[y])                 # pandas 的 corr 預設就是皮爾森相關係數
+        rw = w[c].corr(w[y])
+        rows.append({"特徵": ZH[c], "r": round(r, 3), "R²": round(r * r, 3), "判讀": strength(r),
+                     "同一站自己比 r": round(rw, 3), "同一站自己比 R²": round(rw * rw, 3), "同一站判讀": strength(rw),
+                     "為什麼": WHY[c]})
+    out = pd.DataFrame(rows)
+    out.to_csv(TABLE_DIR / "correlation_r_r2.csv", index=False, encoding="utf-8-sig")
+    return out
+
+
+# ---------- 前處理：標準化（Z-score）與正規化（最小最大值）前後的數字 ----------
+def scaling_before_after(f):
+    """縮放前後的平均、標準差、最小、最大。只用訓練資料 fit，測試資料用同一把尺轉換。
+
+    標準化（Standardization，Z-score）：z ＝（x − 訓練資料平均）÷ 訓練資料標準差 → 平均 0、標準差 1
+    正規化（Normalization，最小最大值縮放）：x' ＝（x − 最小）÷（最大 − 最小）→ 訓練資料落在 0～1
+    """
+    cols = ["log_lag1_entries", "holiday_days", "days_in_month", "covid_lv3_days"]
+    tr, te = f[f.split == "train"], f[f.split == "test"]
+    z, mm = StandardScaler().fit(tr[cols]), MinMaxScaler().fit(tr[cols])      # 只看訓練資料
+    ztr, zte, mtr, mte = z.transform(tr[cols]), z.transform(te[cols]), mm.transform(tr[cols]), mm.transform(te[cols])
+    rows = []
+    for i, c in enumerate(cols):
+        x = tr[c]
+        rows.append({"特徵": ZH[c] + ("（log）" if c.startswith("log") else ""),
+                     "原始 平均": x.mean(), "原始 標準差": x.std(ddof=0), "原始 最小": x.min(), "原始 最大": x.max(),
+                     "標準化後 平均": ztr[:, i].mean(), "標準化後 標準差": ztr[:, i].std(),
+                     "標準化後 最小": ztr[:, i].min(), "標準化後 最大": ztr[:, i].max(),
+                     "正規化後 最小": mtr[:, i].min(), "正規化後 最大": mtr[:, i].max(), "正規化後 平均": mtr[:, i].mean(),
+                     "測試資料標準化後 平均": zte[:, i].mean(), "測試資料正規化後 最大": mte[:, i].max()})
+    out = pd.DataFrame(rows).round(2)
+    out = out.replace(-0.0, 0.0)
+    out.to_csv(TABLE_DIR / "scaling_before_after.csv", index=False, encoding="utf-8-sig")
+    return out
+
+
+def preprocess_figure(plt, f, slide=False):
+    """以「上個月進站人數」為例：原始 → 取 log → 標準化（Z-score）→ 正規化（0～1），每一步分布長怎樣。"""
+    tr = f[f.split == "train"]
+    raw = tr.lag1_entries.values
+    lg = np.log(raw)
+    zz = (lg - lg.mean()) / lg.std()                       # 標準化：平均 0、標準差 1
+    mm = (lg - lg.min()) / (lg.max() - lg.min())           # 正規化：0～1
+    panels = [(raw / 1e4, f"① 原始（萬人）：大多擠在左邊", f"最小 {raw.min():,.0f}、最大 {raw.max() / 1e4:.0f} 萬\n差約 {round(raw.max() / raw.min(), -2):,.0f} 倍"),
+              (lg, "② 取 log：大小站拉近", f"範圍 {lg.min():.1f}～{lg.max():.1f}"),
+              (zz, "③ 標準化（Z-score）", f"平均 {abs(zz.mean()):.0f}、標準差 {zz.std():.0f}\n形狀和 ② 一樣"),
+              (mm, "④ 正規化（Min-Max）", "壓到 0～1\n形狀和 ② 一樣")]
+    if slide:
+        fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.4)); axes = axes.ravel(); fs, ts, ns = 13, 16, 14
+    else:
+        fig, axes = plt.subplots(1, 4, figsize=(13, 3.4)); fs, ts, ns = 10, 11.5, 10
+    for i, (ax, (v, title, note)) in enumerate(zip(axes, panels)):
+        ax.hist(v, bins=40, color=COLORS[0] if i < 2 else COLORS[1], edgecolor="white", linewidth=0.4)
+        ax.set_title(title, loc="left", fontsize=ts, fontweight="bold" if slide else None)
+        left = i > 0                                   # ②～④ 左上角是空的，說明放左邊才不會蓋到長條
+        ax.text(0.02 if left else 0.97, 0.95, note, transform=ax.transAxes, ha="left" if left else "right", va="top",
+                fontsize=ns, color=TEXT_2)
+        ax.tick_params(labelsize=fs); ax.set_yticks([])
+        for sp in ("top", "right", "left"):
+            ax.spines[sp].set_visible(False)
+    if not slide:
+        fig.suptitle("前處理：以「上個月進站人數」為例（訓練資料 2015～2023，臺中 23 站）", fontsize=12, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / ("preprocess_slide.png" if slide else "preprocess_steps.png"))
+    plt.close(fig)
+
+
 def main():
     plt = setup_plot()
     f = load_model_table()
@@ -223,6 +334,9 @@ def main():
     corr_heatmap(plt, train, cols=list(ZH_SHORT), out="corr_heatmap_slide.png", size=(7.4, 6.6), font=(15, 15), short=True)
     print("和目標的相關係數：", c["log_entries"].drop("log_entries").round(2).to_dict())
     print("上個月 vs 去年同月：", round(c.loc["log_lag1_entries", "log_lag12_entries"], 3))
+    print("皮爾森 r 與 R²：\n", corr_r2_table(train).drop(columns="為什麼").to_string(index=False))
+    print("縮放前後：\n", scaling_before_after(f).to_string(index=False))
+    preprocess_figure(plt, f); preprocess_figure(plt, f, slide=True)
     print("係數穩定度（模擬考每年重訓）：\n", coef_stability(train).to_string(index=False))
     score = scaling_compare(plt)
     print("KNN 模擬考 macro-F1：", {k: round(v, 3) for k, v in score.items()})
