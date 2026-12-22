@@ -1,7 +1,7 @@
 """
 主題二（臺電）：第 15 頁是開場（分工表，臺鐵反灰），第 16～25 頁是組員做的簡報，原封不動接進來。
 
-原稿：src/ 裡的「power-peak-ml-v2 2.pptx」（章惟善、林冠廷），內容、版面、頁碼都不改。
+原稿：src/power-peak-ml-v2.3.pptx（章惟善、林冠廷）；用的是 fix_power_layout.py 另存的「_排版修正」版（只調排版，內容不改）。
 - make_pptx.py 呼叫 build() 畫開場頁，再呼叫 append_original() 把原稿 10 頁逐頁複製（文字仍可編輯）
 - 直接執行本檔：把開場頁和原稿頁面的圖（slides/assets/tpc_original/）寫進網頁簡報
 執行方式：python src/power_slides.py
@@ -14,7 +14,7 @@ import re
 from common import PROJECT
 
 HTML = PROJECT / "slides" / "臺鐵車站人數預測.html"
-SOURCE = PROJECT / "src" / "power-peak-ml-v2 2.pptx"
+SOURCE = PROJECT / "src" / "power-peak-ml-v2.3_排版修正.pptx"
 TOTAL, N_ORIG = 25, 10
 # 主題二配色（沿用臺電組原本的墨綠＋橘，一看就知道換主題了）
 SIGN = "0F3D3E"; LANE = "F59E0B"; INK = "162626"; MUTED = "4A6360"; LINE = "C5D8D1"; WHITE = "FFFFFF"; SOFT = "E4EFEB"

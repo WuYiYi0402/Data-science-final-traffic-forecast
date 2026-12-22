@@ -301,7 +301,7 @@ def preprocess_figure(plt, f, slide=False):
     lg = np.log(raw)
     zz = (lg - lg.mean()) / lg.std()                       # 標準化：平均 0、標準差 1
     mm = (lg - lg.min()) / (lg.max() - lg.min())           # 正規化：0～1
-    panels = [(raw / 1e4, f"① 原始（萬人）：大多擠在左邊", f"最小 {raw.min():,.0f}、最大 {raw.max() / 1e4:.0f} 萬\n差約 {round(raw.max() / raw.min(), -2):,.0f} 倍"),
+    panels = [(raw / 1e4, f"① 原始（萬人）：大多擠在左邊", f"最少 {raw.min():,.0f} 人、最多 {raw.max() / 1e4:.0f} 萬人\n差約 {round(raw.max() / raw.min(), -2):,.0f} 倍"),
               (lg, "② 取 log：大小站拉近", f"範圍 {lg.min():.1f}～{lg.max():.1f}"),
               (zz, "③ 標準化（Z-score）", f"平均 {abs(zz.mean()):.0f}、標準差 {zz.std():.0f}\n形狀和 ② 一樣"),
               (mm, "④ 正規化（Min-Max）", "壓到 0～1\n形狀和 ② 一樣")]

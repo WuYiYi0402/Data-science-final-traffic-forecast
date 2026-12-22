@@ -576,8 +576,8 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="fig reveal d2" style="left:1216px; top:250px; width:608px; height:430px; padding:12px;"><img src="assets/tra_taichung_weekend.png" alt="臺中各站週末除以平日進站人數"></div>
     <div class="side" style="left:1216px; top:706px; width:608px;">
         <ul class="notes-list" style="gap:14px;">
-            <li class="reveal d3" style="font-size:26px;"><b>全國</b>：每天 <span class="hl">40 萬</span>（2005）→ <span class="hl">68 萬</span>（2025）</li>
-            <li class="reveal d4" style="font-size:26px;"><b>臺中各站型態不同</b>：大慶平日多、臺中週末多</li>
+            <li class="reveal d3" style="font-size:26px;"><b>全國</b><br>每天 <span class="hl">40 萬人</span>（2005 年）→ <span class="hl">68 萬人</span>（2025 年）</li>
+            <li class="reveal d4" style="font-size:26px;"><b>臺中各站型態不同</b><br>大慶平日多、臺中週末多</li>
         </ul>
     </div>
     <p class="plate-sub reveal d5" style="top:870px; font-size:27px;">灰色＝疫情三級警戒，每天掉到 15 萬人以下；2024 年起已超過疫情前</p>
@@ -594,13 +594,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
         <tr><th style="width:330px;">做了什麼</th><th>變成怎樣</th></tr>
         <tr style="height:84px;"><td class="tag">① 合併 4 種格式</td><td>1 張表、<b>178 萬</b>列（一站一天）</td></tr>
         <tr style="height:84px;"><td class="tag">② 統一站碼、站名</td><td>對不到的只剩 0.6%（都是已裁撤的站）</td></tr>
-        <tr style="height:84px;"><td class="tag">③ 負數改缺值、查重複</td><td>56 列負數改成缺值；重複 0、缺漏 0 天</td></tr>
+        <tr style="height:84px;"><td class="tag">③ 負數改缺值、查重複</td><td>56 列負數改成缺值；重複 0 列、缺漏 0 天</td></tr>
         <tr style="height:84px;"><td class="tag">④ 每天加總成每月</td><td>臺中 23 站 × 月，3,280 列；做出上個月、去年同月等線索</td></tr>
-        <tr style="height:84px;"><td class="tag">⑤ 人數取 log<span class="xtra" title="課本沒教、我們多做的">★</span></td><td>467～91 萬人（差約 2,000 倍）→ 6.1～13.7</td></tr>
+        <tr style="height:84px;"><td class="tag">⑤ 人數取 log<span class="xtra" title="課本沒教、我們多做的">★</span></td><td>每月 467 人～91 萬人，差約 2,000 倍 → 取 log 後變成 6.1～13.7，差距拉近</td></tr>
         <tr class="hi" style="height:84px;"><td class="tag">⑥ 標準化（Z-score）</td><td>每個線索都變成<b>平均 0、標準差 1</b></td></tr>
     </table>
     <div class="fig reveal d2" style="left:1036px; top:250px; width:788px; height:562px; padding:12px;"><img src="assets/preprocess_slide.png" alt="上個月進站人數：原始、取 log、標準化、正規化的分布"></div>
-    <p class="plate-sub reveal d3" style="top:838px; left:100px; width:1724px; font-size:22px; line-height:1.5;">標準化 z＝（x − 平均）÷ 標準差｜正規化（Min-Max）x′＝（x − 最小）÷（最大 − 最小）→ 0～1｜平均、最大最小都只用訓練資料算<br>兩種都試：KNN 模擬考 <b style="color:var(--ink)">標準化 0.58</b> ＞ 正規化 0.54 ＞ 不縮放 0.52 → 選標準化（正規化會被疫情、活動月的極端值擠扁）</p>
+    <p class="plate-sub reveal d3" style="top:830px; left:100px; width:1724px; font-size:24px; line-height:1.6;"><b style="color:var(--ink)">標準化</b>（Z-score）＝（x − 平均）÷ 標準差 → 平均 0、標準差 1，沒有固定上下限<br><b style="color:var(--ink)">正規化</b>（Min-Max）＝（x − 最小）÷（最大 − 最小）→ 壓到 0～1，比較怕極端值（例如疫情、媽祖遶境的月份）<br><b style="color:var(--ink)">兩種都測過</b>：KNN 模擬考（滿分 1 分）<b style="color:var(--sign)">標準化 0.58 分</b> ＞ 正規化 0.54 分 ＞ 都不做 0.52 分 → <b style="color:var(--ink)">選標準化</b>；只用訓練資料算</p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -683,14 +683,14 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
 
 <!-- ======================= 11. 迴歸結果 ======================= -->
 <section class="slide" aria-label="迴歸結果">
-    <div class="plate"><h2>迴歸比照抄去年準：8.1% vs 9.0%</h2></div>
+    <div class="plate"><h2>迴歸誤差 8.1%，照抄去年 9.0%</h2></div>
     <div class="kpost">11<small> / 25</small></div>
     <div class="sec focus">⑤ 解譯與評估</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>誤差率<span class="xtra" title="課本沒教、我們多做的">★</span>＝平均猜錯幾 %，越小越準；用模型沒看過的 2024～2026 年來考</p>
     <div class="res-posts">
         <div class="post reveal"><b>8.1<small>%</small></b><span>23 站平均誤差率（照抄去年 9.0%）</span></div>
         <div class="post reveal d1"><b>4.1<small>%</small></b><span>臺中站誤差率（照抄去年 7.0%）</span></div>
-        <div class="post reveal d2"><b>18<small> / 23 站</small></b><span>站比「照抄去年」準</span></div>
+        <div class="post reveal d2"><b>18<small> 站（共 23 站）</small></b><span>比「照抄去年」準的車站數</span></div>
     </div>
     <div class="fig reveal d2" style="left:96px; top:436px; width:900px; height:440px; padding:14px;"><img src="assets/regression_taichung_station.png" alt="臺中站實際與預測進站人數"></div>
     <div class="fig reveal d3" style="left:1024px; top:436px; width:800px; height:440px; padding:12px;"><img src="assets/regression_residuals.png" alt="脊迴歸殘差圖"></div>
@@ -708,16 +708,16 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="side" style="left:96px; top:250px; width:600px;">
         <ul class="notes-list" style="gap:20px;">
             <li class="reveal d1" style="font-size:27px;"><b>全國回測兩年</b><br>連假總量誤差 <span class="hl">5.0%</span>、<span class="hl">7.2%</span>（颱風那次不算）</li>
-            <li class="reveal d2" style="font-size:27px;"><b>全國最擠那天</b><br>15 個連假猜中 <span class="hl">11</span> 個</li>
+            <li class="reveal d2" style="font-size:27px;"><b>全國最擠那天</b><br>15 個連假猜中 <span class="hl">11 個</span></li>
             <li class="reveal d3" style="font-size:27px;"><b>116 春節</b><br>迴歸和照抄去年<b>取平均</b>（回測時每天誤差最小）</li>
         </ul>
     </div>
     <div class="fig reveal d2" style="left:730px; top:250px; width:1094px; height:436px; padding:12px;"><img src="assets/holiday_spring_2027.png" alt="116 年春節每天進站人數預測"></div>
     <div class="s9-nums">
         <div class="tag116 reveal d3">116 春節<br>預測</div>
-        <div class="post reveal d3"><b>637<small> 萬</small></b><span>全國 9 天合計人次</span></div>
-        <div class="post reveal d4"><b>85<small> 萬</small></b><span>全國最擠：2/8 初三</span></div>
-        <div class="post reveal d4"><b>78<small> 萬</small></b><span>臺中市 9 天合計</span></div>
+        <div class="post reveal d3"><b>637<small> 萬人次</small></b><span>全國 9 天合計</span></div>
+        <div class="post reveal d4"><b>85<small> 萬人次</small></b><span>全國最擠：2/8 初三</span></div>
+        <div class="post reveal d4"><b>78<small> 萬人次</small></b><span>臺中市 9 天合計</span></div>
     </div>
     <p class="plate-sub reveal d5" style="top:872px; left:730px; width:1094px; font-size:22px; line-height:1.45;">9 天＝放假 7 天＋前後各一天；陰影＝回測時「每天」的平均誤差（全國 ±8%）<br>陰影不是保證：颱風、新班次，模型都不知道</p>
     <div class="road"></div><div class="lane"></div>
@@ -899,7 +899,7 @@ class SlidePresentation {
 class InlineEditor {
     constructor() {
         this.isActive = false;
-        this.key = 'tra-deck-v4';
+        this.key = 'tra-deck-v5';
         this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .post span, .slide .post b, .slide .tag, .slide .timeline div, .slide .cover-foot span, .slide .cover-foot b, .slide .team td, .slide .team-note, .slide .thanks span, .slide .corr-row span');
         // 有些環境（例如直接用 data: 開）不能用 localStorage，所以包 try，失敗就只是不自動存
         try {

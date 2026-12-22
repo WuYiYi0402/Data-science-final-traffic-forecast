@@ -19,9 +19,9 @@ SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "~$*")   # �
 
 NOTE = """資料科學期末報告：臺鐵車站人數預測與分群
 
-01_書面報告：Word 報告
+01_書面報告：FinalProject＿第六組＿報告書.docx（主題一臺鐵＋主題二臺電，共 14 頁）
 02_簡報：
-  臺鐵車站人數預測.pptx：PowerPoint 簡報，可匯入 Canva 編輯，每頁備忘稿附講稿
+  FinalProject＿第六組＿簡報.pptx：PowerPoint 簡報，可匯入 Canva 編輯，每頁備忘稿附講稿
   臺鐵車站人數預測.html：網頁版簡報，用瀏覽器開啟（要和 assets 資料夾放在一起）；方向鍵換頁
   講稿_8分鐘.md：25 頁的計時講稿（臺鐵、臺電各 4 分鐘以內），以及老師可能會問的問題
 03_原始程式碼：Python 程式、原始資料、整理後的資料、所有圖表與結果表；執行方式見 03_原始程式碼/README.md
@@ -34,9 +34,8 @@ def main():
     if PKG.exists():
         shutil.rmtree(PKG)
     (PKG / "01_書面報告").mkdir(parents=True)
-    for f in (PROJECT / "report").glob("*.docx"):
-        if not f.name.startswith("~$"):
-            shutil.copy2(f, PKG / "01_書面報告")
+    # 只放兩個主題合併的最終版；report/ 裡的臺鐵單獨版是舊稿，不放進繳交資料夾
+    shutil.copy2(PROJECT / "report" / "FinalProject＿第六組＿報告書.docx", PKG / "01_書面報告")
     shutil.copytree(PROJECT / "slides", PKG / "02_簡報", ignore=SKIP)
     code = PKG / "03_原始程式碼"
     for d in ("src", "data", "outputs", "app", "slides"):
