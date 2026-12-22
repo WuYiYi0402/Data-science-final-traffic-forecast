@@ -256,10 +256,10 @@ def group_card(slide, x, y, w, h, color, title, body, title_size=30, body_size=2
 
 
 # ---------- 分工表（第 2 頁；換主題時再秀一次，不是這個主題的列反灰） ----------
-TEAM = [("tra", "臺鐵", "116 春節運輸量", "組長", "吳承誼", "1411435015"),
-        ("tra", None, None, "組員", "曾仁宥", "1411435014"),
-        ("tpc", "臺電", "明天最大用電負載", "組員", "章惟善", "1411435022"),
-        ("tpc", None, None, "組員", "林冠廷", "1411435033")]
+TEAM = [("tra", "臺鐵", "116 春節運輸量", "組長", "吳承誼", "1411435015", "30%", ['專案製作', '資料整理、模型、分析']),
+        ("tra", None, None, "組員", "曾仁宥", "1411435014", "20%", ['文件、簡報、數據驗證', '主要上台報告']),
+        ("tpc", "臺電", "明天最大用電負載", "組員", "章惟善", "1411435022", "30%", ['專案製作', '資料整理、模型、分析']),
+        ("tpc", None, None, "組員", "林冠廷", "1411435033", "20%", ['文件、簡報、數據驗證', '主要上台報告'])]
 DIM_TXT, DIM_BG = "C2C4C6", "F1F0EC"
 
 
@@ -267,7 +267,7 @@ def team_table(slide, active=None, big=False):
     """active：None＝全部正常；"tra"＝主題一（臺電反灰）；"tpc"＝主題二（臺鐵反灰）。big＝第 2 頁的大字版。"""
     x, y, w = 96, 252, 1728
     head_h, row_h = (84, 134) if big else (72, 100)
-    pct = [15, 9, 9, 13, 19, 13, 22]
+    pct = [14, 8, 8, 12, 17, 11, 30]
     col_w = [w * c / 100 for c in pct]
     shp = slide.shapes.add_table(5, 7, px(x), px(y), px(w), px(head_h + row_h * 4))
     tbl = shp.table
@@ -290,9 +290,9 @@ def team_table(slide, active=None, big=False):
             set_font(run, size, bold, color, font)
 
     big_n = 48 if big else 40
-    for j, h in enumerate(["主題", "比例", "職稱", "姓名", "學號", "個人比例＊", "負責內容"]):
+    for j, h in enumerate(["主題", "比例", "職稱", "姓名", "學號", "個人比例", "負責內容"]):
         put(tbl.cell(0, j), [(h, 32 if big else 30, True, WHITE, FONT)], SIGN)
-    for i, (key, topic, sub, role, name, sid) in enumerate(TEAM, start=1):
+    for i, (key, topic, sub, role, name, sid, share, duty) in enumerate(TEAM, start=1):
         dim = active is not None and key != active
         on = active is not None and key == active
         bg = DIM_BG if dim else (SOFT if on else WHITE)
@@ -305,8 +305,8 @@ def team_table(slide, active=None, big=False):
         put(tbl.cell(i, 2), [(role, 36, False, c(INK), FONT)], bg)
         put(tbl.cell(i, 3), [(name, big_n, True, c(INK), FONT)], bg)
         put(tbl.cell(i, 4), [(sid, big_n, True, c(INK), NUM_FONT)], bg)
-        put(tbl.cell(i, 5), [("25%", big_n, True, c(INK), NUM_FONT)], bg)
-        put(tbl.cell(i, 6), [("待定", 36, False, c(MUTED), FONT)], bg)
+        put(tbl.cell(i, 5), [(share, big_n, True, c(INK), NUM_FONT)], bg)
+        put(tbl.cell(i, 6), [(duty[0], 32 if big else 28, True, c(INK), FONT), (duty[1], 32 if big else 28, False, c(INK), FONT)], bg)
     # 格線（和 HTML 版一樣）：同一主題兩列之間只畫右邊，兩個主題之間整條畫；直線分開「主題、比例」和成員欄
     for k in (1, 2, 3):
         lx = x if k == 2 else x + col_w[0] + col_w[1]
@@ -318,7 +318,7 @@ def team_table(slide, active=None, big=False):
         k = 0 if active == "tra" else 2
         box(slide, x, y + head_h + row_h * k, 12, row_h * 2, fill=LANE)
     bottom = y + head_h + row_h * 4
-    text(slide, 100, bottom + 16, 1720, 40, "＊暫定：兩個主題各占 50%，各主題內兩位的比例與負責內容，分工確定後再更新",
+    text(slide, 100, bottom + 16, 1720, 40, "每個主題各占 50%（30%＋20%），四人合計 100%",
          size=28 if big else 26, color=MUTED)
     return bottom
 

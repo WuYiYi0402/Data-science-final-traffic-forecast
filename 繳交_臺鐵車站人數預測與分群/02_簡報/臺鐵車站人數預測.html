@@ -245,7 +245,7 @@ svg {
 .team td.pct { font: 700 56px/1 'Barlow Condensed', 'Noto Sans TC'; color: var(--sign); border-right: 3px solid var(--line); }
 .team td.name { font-weight: 900; font-size: 42px; }
 .team td.id, .team td.share { font-family: 'Barlow Condensed', 'Noto Sans TC'; font-size: 42px; font-weight: 600; }
-.team td.tbd { color: var(--muted); }
+.team td.duty { font-size: 28px; line-height: 1.3; padding: 8px 16px; }
 .team tr.on td { background: var(--sign-soft); }
 .team tr.on td.topic { box-shadow: inset 12px 0 0 var(--lane); }          /* 正在報告的主題：左邊一條黃線 */
 .team tr.dim td, .team tr.dim td.topic, .team tr.dim td.pct, .team tr.dim td.topic small { color: #c2c4c6; background: #f1f0ec; }
@@ -262,6 +262,7 @@ svg {
 .team.big td { padding: 36px 16px; }
 .team.big td.name, .team.big td.id, .team.big td.share { font-size: 48px; }
 .team.big td.topic { font-size: 52px; }
+.team.big td.duty { font-size: 32px; padding: 8px 16px; }
 .team.big th { font-size: 32px; padding: 22px 16px; }
 .team-note.big { top: 880px; font-size: 28px; }
 /* 封面（兩個主題共用） */
@@ -520,13 +521,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="kpost">02<small> / 25</small></div>
     <div class="sec">第六組</div>
     <table class="team big reveal">
-        <tr><th style="width:15%">主題</th><th style="width:9%">比例</th><th style="width:9%">職稱</th><th style="width:13%">姓名</th><th style="width:19%">學號</th><th style="width:13%">個人比例＊</th><th>負責內容</th></tr>
-        <tr><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">25%</td><td class="tbd">待定</td></tr>
+        <tr><th style="width:14%">主題</th><th style="width:8%">比例</th><th style="width:8%">職稱</th><th style="width:12%">姓名</th><th style="width:17%">學號</th><th style="width:11%">個人比例</th><th>負責內容</th></tr>
+        <tr><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
+        <tr><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
+        <tr><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
+        <tr><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
     </table>
-    <p class="team-note big reveal d1">＊暫定：兩個主題各占 50%，各主題內兩位的比例與負責內容，分工確定後再更新</p>
+    <p class="team-note big reveal d1">每個主題各占 50%（30%＋20%），四人合計 100%</p>
     <div class="road"></div><div class="lane"></div>
 </section>
 
@@ -536,13 +537,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="kpost">03<small> / 25</small></div>
     <div class="sec focus">主題一</div>
     <table class="team reveal">
-        <tr><th style="width:15%">主題</th><th style="width:9%">比例</th><th style="width:9%">職稱</th><th style="width:13%">姓名</th><th style="width:19%">學號</th><th style="width:13%">個人比例＊</th><th>負責內容</th></tr>
-        <tr class="on"><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr class="on"><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr class="dim"><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr class="dim"><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">25%</td><td class="tbd">待定</td></tr>
+        <tr><th style="width:14%">主題</th><th style="width:8%">比例</th><th style="width:8%">職稱</th><th style="width:12%">姓名</th><th style="width:17%">學號</th><th style="width:11%">個人比例</th><th>負責內容</th></tr>
+        <tr class="on"><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
+        <tr class="on"><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
+        <tr class="dim"><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
+        <tr class="dim"><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
     </table>
-    <p class="team-note reveal d1">＊暫定：兩個主題各占 50%，各主題內兩位的比例與負責內容，分工確定後再更新</p>
+    <p class="team-note reveal d1">每個主題各占 50%（30%＋20%），四人合計 100%</p>
     <div class="next-up reveal d2">
         <!-- 臺鐵標誌（國營臺灣鐵路公司），白色圓底 -->
         <img src="assets/tra_logo.png" alt="臺鐵標誌">
@@ -762,13 +763,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="sec focus">主題二</div>
     <img class="tower" src="assets/tpc_tower.png" alt="">
     <table class="team reveal">
-        <tr><th style="width:15%">主題</th><th style="width:9%">比例</th><th style="width:9%">職稱</th><th style="width:13%">姓名</th><th style="width:19%">學號</th><th style="width:13%">個人比例＊</th><th>負責內容</th></tr>
-        <tr class="dim"><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr class="dim"><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr class="on"><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">25%</td><td class="tbd">待定</td></tr>
-        <tr class="on"><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">25%</td><td class="tbd">待定</td></tr>
+        <tr><th style="width:14%">主題</th><th style="width:8%">比例</th><th style="width:8%">職稱</th><th style="width:12%">姓名</th><th style="width:17%">學號</th><th style="width:11%">個人比例</th><th>負責內容</th></tr>
+        <tr class="dim"><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
+        <tr class="dim"><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
+        <tr class="on"><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
+        <tr class="on"><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
     </table>
-    <p class="team-note reveal d1">＊暫定：兩個主題各占 50%，各主題內兩位的比例與負責內容，分工確定後再更新</p>
+    <p class="team-note reveal d1">每個主題各占 50%（30%＋20%），四人合計 100%</p>
     <img class="abs" src="assets/tpc_icon.png" alt="" style="left:96px;top:828px;width:140px;height:140px;">
     <div class="abs" style="left:268px;top:834px;width:497.333px;height:128px;border-radius:14px;background:#FFFFFF;border:4px solid #162626;"></div>
     <div class="abs txt" style="left:292px;top:842px;width:449.333px;height:62px;justify-content:center;text-align:left;font-size:44px;font-weight:700;line-height:1.20;color:#0F3D3E;"><p>脊迴歸</p></div>
