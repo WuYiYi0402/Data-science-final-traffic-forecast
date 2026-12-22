@@ -1,14 +1,17 @@
 """
 步驟 10：產生可以匯入 Canva 編輯的 PPTX 簡報 slides/臺鐵車站人數預測.pptx
 
-和 HTML 版（slides/臺鐵車站人數預測.html）內容相同、共 15 頁：兩個主題共用的封面、分工表、主題一開場（臺電反灰）、
-臺鐵 11 頁（4 分鐘報告版，照課本 KDD 五步驟排列），最後是主題二開場（臺鐵反灰，臺電的內容接在後面）。
+和 HTML 版（slides/臺鐵車站人數預測.html）內容相同、共 25 頁：兩個主題共用的封面、分工表、主題一開場（臺電反灰）、
+臺鐵 11 頁（4 分鐘報告版，照課本 KDD 五步驟排列），再來是主題二開場和臺電組原稿 10 頁（原封不動，見 power_slides.py）。
+備忘稿來自 talk_script.py（8 分鐘講稿）。
 用 python-pptx 以 PowerPoint 原生文字框和形狀畫出來，匯入 Canva 後每個字都能改；每頁附講稿（備忘稿）。
 小工具函式從主題一 make_pptx.py 複製，只把顏色改成藍色、底部路面改成鐵軌。
 
 版面以 1920×1080 設計：1 px = 6350 EMU；字級 1 px = 0.5 pt。
 執行方式：python src/make_pptx.py
 """
+
+import sys
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -18,6 +21,8 @@ from pptx.oxml.ns import qn
 from pptx.parts.image import Image as PptxImage
 from pptx.util import Emu, Pt
 
+import power_slides
+import talk_script
 from common import PROJECT
 
 SLIDES_DIR = PROJECT / "slides"
@@ -26,8 +31,8 @@ OUT = SLIDES_DIR / "臺鐵車站人數預測.pptx"
 
 # ---------- 配色（和 HTML 版相同） ----------
 BG = "F5F3EE"; SIGN = "1F4E8C"; LANE = "F2B705"; INK = "1D2321"; MUTED = "5D6661"
-LINE = "D9D5CB"; ROAD = "E6E3DC"; RAIL = "6F6A62"; SLEEPER = "B7AD99"; GREEN = "00B894"; AMBER = "F2A600"; WHITE = "FFFFFF"; BLUE = "257DE0"; ORANGE = "F47230"
-TOTAL = 15                     # 總頁數（頁碼牌用）：封面＋分工表＋主題一開場＋臺鐵 11 頁＋主題二開場
+SOFT = "E3ECF5"; LINE = "D9D5CB"; ROAD = "E6E3DC"; RAIL = "6F6A62"; SLEEPER = "B7AD99"; GREEN = "00B894"; AMBER = "F2A600"; WHITE = "FFFFFF"; BLUE = "257DE0"; ORANGE = "F47230"
+TOTAL = 25                     # 總頁數（頁碼牌用）：封面＋分工表＋臺鐵 12 頁＋臺電開場＋臺電原稿 10 頁
 FONT = "Noto Sans TC"          # 中文字型（Canva 有這套）
 NUM_FONT = "Barlow Condensed"  # 數字字型
 
@@ -205,7 +210,7 @@ def table(slide, x, y, w, header, rows, col_w, row_h=80, head_h=52, size=23, num
     for j, h in enumerate(header):
         fill_cell(tbl.cell(0, j), h, SIGN, size - 1, WHITE, True, PP_ALIGN.RIGHT if j in num_cols else PP_ALIGN.LEFT)
     for i, row in enumerate(rows, start=1):
-        bg = "E3ECF5" if (i - 1) in hi_rows else WHITE
+        bg = SOFT if (i - 1) in hi_rows else WHITE
         for j, v in enumerate(row):
             if j in num_cols:
                 fill_cell(tbl.cell(i, j), v, bg, 30, SIGN, True, PP_ALIGN.RIGHT, font=NUM_FONT)
@@ -255,7 +260,7 @@ TEAM = [("tra", "臺鐵", "116 春節運輸量", "組長", "吳承誼", "1411435
         ("tra", None, None, "組員", "曾仁宥", "1411435014"),
         ("tpc", "臺電", "明天最大用電負載", "組員", "章惟善", "1411435022"),
         ("tpc", None, None, "組員", "林冠廷", "1411435033")]
-DIM_TXT, DIM_BG, ON_BG = "C2C4C6", "F1F0EC", "E3ECF5"
+DIM_TXT, DIM_BG = "C2C4C6", "F1F0EC"
 
 
 def team_table(slide, active=None, big=False):
@@ -290,7 +295,7 @@ def team_table(slide, active=None, big=False):
     for i, (key, topic, sub, role, name, sid) in enumerate(TEAM, start=1):
         dim = active is not None and key != active
         on = active is not None and key == active
-        bg = DIM_BG if dim else (ON_BG if on else WHITE)
+        bg = DIM_BG if dim else (SOFT if on else WHITE)
         c = lambda col: DIM_TXT if dim else col               # 反灰：字改淺灰
         if topic:                                             # 主題、比例：上下兩列合併
             tbl.cell(i, 0).merge(tbl.cell(i + 1, 0))
@@ -369,13 +374,11 @@ def build():
         text(s, 1488, y + 104, 284, 40, l, size=24, color=MUTED, spacing=1.0)
     text(s, 120, 770, 1500, 50, [[("資料科學 期末報告", {"bold": True}), ("　　第六組　　吳承誼・曾仁宥・章惟善・林冠廷", {"color": MUTED})]], size=30)
     road(s, height=150, top=1080 - 110, gauge=38)
-    notes(s, "【約 10 秒】大家好，我們是第六組。期末報告有兩個主題：主題一是臺鐵 116 年春節運輸量預測，主題二是臺電預測明天的最大用電負載。")
 
     # ---------- 2. 分工表 ----------
     s = new(); plate(s, "分工表", 2, "第六組")
     team_table(s, big=True)
     road(s)
-    notes(s, "【約 10 秒】分工：兩個主題各占一半。臺鐵由吳承誼、曾仁宥負責，臺電由章惟善、林冠廷負責。")
 
     # ---------- 3. 主題一開場（臺電反灰） ----------
     s = new(); plate(s, "主題一：臺鐵運輸量預測（116 春節）", 3, "主題一")
@@ -388,7 +391,6 @@ def build():
         text(s, xx + 24, 846, pw - 48, 60, b, size=44, bold=True, color=SIGN, spacing=1.0)
         text(s, xx + 24, 912, pw - 48, 40, [l] if isinstance(l, list) else l, size=24, color=MUTED, spacing=1.0)
     road(s)
-    notes(s, "【約 14 秒】先看主題一：臺鐵，由吳承誼、曾仁宥報告。我們回答三個問題：下個月臺中各站有多少人、是旺月還是淡月、全國車站可以分成哪幾種。")
 
     # ---------- 4. 主題與資料（① 篩選＋② 前置處理） ----------
     s = new(); plate(s, "主題：猜下個月臺中各站有多少人", 4, "① 篩選・② 前置處理")
@@ -412,7 +414,6 @@ def build():
     text(s, 122, 812, 290, 70, [[("★", XK), ("＝課本（F2745）沒教", {})]],
          size=26, anchor="m")
     road(s)
-    notes(s, "【約 26 秒】資料是臺鐵 2005 年到今年的每日各站進出站人數，共 178 萬筆，加上放假日曆。目標是提早一個月猜各站人數，給臺鐵排班和地方接駁參考，所以只用月初前就知道的資訊，同月的出站人數不能用，不然是偷看答案。標星號的是課本以外的內容。")
 
     # ---------- 5. 人數時空分佈 ----------
     s = new(); plate(s, "20 年人數多 7 成，各站型態不同", 5, "② 前置處理")
@@ -424,7 +425,6 @@ def build():
     ], size=26, item_h=74, gap=14)
     text(s, 100, 870, 1720, 50, "灰色＝疫情三級警戒，每天掉到 15 萬人以下；2024 年起已超過疫情前", size=27, color=MUTED)
     road(s)
-    notes(s, "【約 16 秒】先看資料：全國每天進站從 40 萬成長到 68 萬，疫情三級警戒時掉到 15 萬以下，2024 年已經超過疫情前。臺中各站型態也不同，大慶平日多、臺中站週末多。")
 
     # ---------- 6. 前處理：做了什麼、變成怎樣 ----------
     s = new(); plate(s, "前處理：做了什麼、變成怎樣", 6, "② 前置處理・③ 轉換")
@@ -442,7 +442,6 @@ def build():
                                  [("兩種都試：KNN 模擬考 ", {}), ("標準化 0.58", K), (" ＞ 正規化 0.54 ＞ 不縮放 0.52 → 選標準化（正規化會被疫情、活動月的極端值擠扁）", {})]],
          size=22, color=MUTED, spacing=1.5)
     road(s)
-    notes(s, "【約 23 秒】前處理：四種格式合併成 178 萬列的表，站名統一、負數改缺值，0 缺漏、0 重複，再加總成每月。大小站差 2,000 倍，所以先取 log，再標準化成平均 0、標準差 1。課本的標準化和正規化我們都試了，標準化 0.58 比較好。")
 
     # ---------- 7. 相關分析：皮爾森 r 與 R² ----------
     s = new(); plate(s, "相關分析：上個月和這個月強正相關", 7, "③ 轉換")
@@ -463,7 +462,6 @@ def build():
                                  "同站比＝每站減掉自己的平均，扣掉「大站一直大」：上個月仍有 0.70（強），所以 0.98 不全是假象；三級警戒變成 −0.66"],
          size=22, color=MUTED, spacing=1.5)
     road(s)
-    notes(s, "【約 25 秒】相關分析用皮爾森相關係數 r。上個月、去年同月人數的 r 是 0.98、0.96，R² 是 0.96、0.93，都是強正相關：人潮有慣性、季節每年重複。放假、春節天數幾乎無相關，因為通勤站和返鄉站互相抵銷。上個月和去年同月彼此也有 0.96，所以用脊迴歸。")
 
     # ---------- 8. 選模型 ----------
     s = new(); plate(s, "選模型：先看問題，再挑方法", 8, "④ 資料採礦")
@@ -494,7 +492,6 @@ def build():
     text(s, 1562, 748, 250, 108, ["測試 35 個月", [("2024/1～2026/11", {"size": 24, "bold": False})]], size=30, bold=True, anchor="m")
     text(s, 100, 884, 1720, 50, [[('共同原則：每個方法都拿來和最簡單的猜法比 → ', {}), ('照抄去年同月', {'bold': True, 'color': '1D2321'}), ('★', X)]], size=28, color=MUTED)
     road(s)
-    notes(s, "【約 22 秒】選方法先看問題：猜數字用迴歸、猜類別用 KNN、沒有答案用 k-means。迴歸比了 5 種：隨機森林和梯度提升沒看過的資料就變差，等於背答案；脊迴歸最穩也最準。資料依時間切，2024 以後只拿來考試。")
 
     # ---------- 9. KNN ----------
     s = new(); plate(s, "KNN：旺淡月猜對 6 成，錯也只差一級", 9, "④ 資料採礦")
@@ -508,7 +505,6 @@ def build():
     ], size=26, item_h=72, gap=10)
     text(s, 100, 880, 1720, 50, "混淆矩陣：斜對角＝猜對，格子越深＝次數越多", size=27, color=MUTED)
     road(s)
-    notes(s, "【約 17 秒】KNN 預測下個月是旺月、平月還是淡月。右上是選 k，k 等於 5 最好。正式考猜對 59%，比全部猜平月的 49% 高；而且猜錯的有 92% 只差一級，很少把旺月猜成淡月。")
 
     # ---------- 10. k-means ----------
     s = new(); plate(s, "k-means：全國車站分成 4 種", 10, "④ 資料採礦")
@@ -523,7 +519,6 @@ def build():
     text(s, 1140, 796, 684, 124, [[("分 ", {}), ("4 群", K), ("最合適：看手肘法", {}), ("★", X), ("；活動尖峰站的尖峰日，和白沙屯媽祖進香、光復災後志工的日期對得上（新聞查證）", {})]],
          size=24, color=MUTED, spacing=1.45)
     road(s)
-    notes(s, "【約 19 秒】k-means 依人數、假日比、春節比，把全國 172 站分成 4 種：大型轉運站、通勤站、假日返鄉站、活動尖峰站。活動尖峰站的尖峰日，和白沙屯媽祖進香、光復災後志工的日期對得上。")
 
     # ---------- 11. 迴歸結果 ----------
     s = new(); plate(s, "迴歸比照抄去年準：8.1% vs 9.0%", 11, "⑤ 解譯與評估")
@@ -536,7 +531,6 @@ def build():
     text(s, 100, 892, 900, 40, "實際 vs 預測：疫後人數回升，照抄去年會猜太少", size=24, color=MUTED)
     text(s, 1028, 892, 800, 40, "殘差圖（課本 15-3-4）：最大的誤差在媽祖遶境的 4、5 月", size=24, color=MUTED)
     road(s)
-    notes(s, "【約 20 秒】迴歸結果：23 站平均誤差 8.1%，比照抄去年的 9.0% 準，18 站比較準，臺中站只有 4.1%。右邊是課本的殘差圖，最大的誤差集中在海線小站媽祖遶境的 4、5 月，下一步可以把活動日期加進模型。")
 
     # ---------- 12. 連假預測與 116 年春節 ----------
     s = new(); plate(s, "連假預測：116 春節初三最擠", 12, "⑤ 解譯與評估")
@@ -552,9 +546,8 @@ def build():
     w3 = (1094 - 150 - 48) / 3
     for i, (b, u, l) in enumerate([("637", " 萬", "全國 9 天合計人次"), ("85", " 萬", "全國最擠：2/8 初三"), ("78", " 萬", "臺中市 9 天合計")]):
         post(s, 730 + 166 + i * (w3 + 16), 716, w3, 160, b, u, l, big_size=60)
-    text(s, 734, 872, 1090, 72, ["9 天＝放假 7 天＋前後各一天；陰影＝回測時「每天」的平均誤差（全國 ±8%）", "陰影不是保證：颱風、新班次，模型都不知道"], size=22, color=MUTED)
+    text(s, 734, 886, 1090, 72, ["9 天＝放假 7 天＋前後各一天；陰影＝回測時「每天」的平均誤差（全國 ±8%）", "陰影不是保證：颱風、新班次，模型都不知道"], size=22, color=MUTED)
     road(s)
-    notes(s, "【約 22 秒】再延伸到連假：用去年的連假猜今年，全國回測兩年，連假總量誤差 5% 和 7%，最擠那天 15 次猜中 11 次。116 年春節取迴歸和照抄去年的平均：預估放假 7 天加前後各一天，共約 637 萬人次，初三最擠，約 85 萬。")
 
     # ---------- 13. 應用：春節疏運小工具 ----------
     s = new(); plate(s, "應用：116 春節哪天加開、哪裡接駁", 13, "知識")
@@ -565,10 +558,9 @@ def build():
                                  ("；臺中站初三約 3.8 萬人下車 → 接駁對準 14–15、18–20 點", {})]], size=26, color=MUTED)
     text(s, 100, 922, 1730, 36, "＊加開班次照 115 年「每多幾人加開 1 班」的比例換算；臺鐵沒有公開每小時人數，時段用「對號列車到站班次」代替", size=22, color=MUTED)
     road(s)
-    notes(s, "【約 21 秒】最後做成春節疏運小工具：點日期、選車站，就知道要不要加開、幾點要接駁。初二到初五比平常多 1 到 2 成，粗估要加開約 190 班；臺中站初三約 3.8 萬人下車，接駁對準下午兩三點和晚上六到八點。")
 
     # ---------- 14. 總結 ----------
-    s = new(); plate(s, "總結", 14, "總結")
+    s = new(); plate(s, "主題一總結", 14, "總結")
     rows = [("① 篩選", [("只用「這個月開始前就知道」的資訊；不用同月出站人數", {})]),
             ("② 前置處理", [("四種格式合併、舊站碼用站名對應；178 萬筆，0 天缺漏、0 筆重複", {})]),
             ("③ 轉換", [("人數取 log", {}), ("★", X), ("、標準化（Z-score，只用訓練資料）；上個月人數 r＝0.98、R²＝0.96 強正相關", {})]),
@@ -586,17 +578,20 @@ def build():
          size=27, color=MUTED, spacing=1.6)
     box(s, 1500, 800, 324, 110, fill=SIGN, radius=16)
     box(s, 1509, 809, 306, 92, line=WHITE, line_w=4, radius=10)
-    text(s, 1509, 809, 306, 92, "謝謝聆聽", size=50, color=WHITE, bold=True, align="c", anchor="m")
+    text(s, 1509, 809, 306, 92, "接主題二 →", size=44, color=WHITE, bold=True, align="c", anchor="m")
     road(s)
-    notes(s, "【約 14 秒】總結：迴歸比照抄去年準、車站可以分 4 型，還做成實際能用的工具。限制是資料只有每天的總數，沒有時段和起訖站。謝謝大家。")
 
-    # ---------- 15. 主題二開場（臺鐵反灰；臺電的內容接在這頁後面） ----------
-    s = new(); plate(s, "主題二：臺電預測明天的最大用電負載", 15, "主題二")
-    team_table(s, active="tpc")
-    text(s, 96, 840, 1728, 70, "接下來由章惟善、林冠廷報告", size=48, bold=True, color=SIGN)
-    text(s, 96, 912, 1728, 44, "主題二：臺電預測明天的最大用電負載", size=28, color=MUTED)
-    road(s)
-    notes(s, "【約 5 秒】接下來是主題二：臺電預測明天的最大用電負載，交給章惟善、林冠廷。")
+    # ---------- 15. 主題二開場；16～25. 臺電組原稿（不改） ----------
+    g = globals(); old = {k: g[k] for k in ("SIGN", "LANE", "LINE", "INK", "MUTED", "PLAIN", "SOFT")}
+    g.update({k: getattr(power_slides, k) for k in old})
+    power_slides.build(power_slides.PptxUI(sys.modules[__name__], new))
+    g.update(old)
+    power_slides.append_original(prs, prs.slides[0].slide_layout)
+
+    # 每頁備忘稿：統一用 talk_script.py 的 8 分鐘講稿
+    assert len(prs.slides) == len(talk_script.SCRIPT) == TOTAL
+    for i, sl in enumerate(prs.slides, start=1):
+        notes(sl, talk_script.note(i))
 
     prs.save(OUT)
     print(f"已輸出 {OUT.relative_to(PROJECT)}（{len(prs.slides)} 頁，每頁附講稿）")

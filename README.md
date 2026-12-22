@@ -40,7 +40,9 @@ pip install -r requirements.txt
 | 8 | `python src/model_kmeans.py` | k-means：全國 172 站分成 4 種車站類型，附手肘法、輪廓係數、地圖 |
 | 9 | `python src/holiday_forecast.py` | 連假預測：113→114、114→115 所有連續假期回測，115→116 春節預測（圖與表在 `outputs/`） |
 | 10 | `python src/make_report.py` | 產生 Word 書面報告 `report/臺鐵車站人數預測與分群_期末報告.docx` |
-| 11 | `python src/make_pptx.py` | 產生可匯入 Canva 的 PPTX 簡報（15 頁：共用封面、分工表、臺鐵 4 分鐘報告版、交棒頁、照 KDD 五步驟、附計時講稿，講稿另存 `slides/講稿_4分鐘.md`）；圖要先複製到 `slides/assets/` |
+| 11 | `python src/talk_script.py` | 產生兩個主題的計時講稿 `slides/講稿_8分鐘.md`（講稿文字只在這支程式裡改） |
+| 11b | `python src/power_slides.py` | 把主題二寫進網頁簡報：第 15 頁開場＋組員 `power-peak-ml-v2` 簡報原稿 10 頁（原封不動） |
+| 11c | `python src/make_pptx.py` | 產生可匯入 Canva 的 PPTX 簡報（25 頁：共用封面、分工表、臺鐵、臺電，照 KDD 五步驟，備忘稿＝8 分鐘講稿）；圖要先複製到 `slides/assets/` |
 | 12 | `python src/download_timetable.py` | 下載臺鐵時刻表（116 春節前後＋一般日）到 `data/raw/臺鐵時刻表_116春節/`；網站只放約 60 天內的檔案 |
 | 13 | `python src/make_app.py` | 產生應用小工具 `app/春節疏運小工具.html`（資料由 `src/app_data.py` 準備） |
 | 14 | `python src/make_package.py` | 整理成可獨立繳交的資料夾 `繳交_臺鐵車站人數預測與分群/`（報告、簡報、程式、小工具） |
