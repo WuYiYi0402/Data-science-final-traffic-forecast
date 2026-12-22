@@ -1,8 +1,8 @@
 """
 步驟 10：產生可以匯入 Canva 編輯的 PPTX 簡報 slides/FinalProject＿第六組＿簡報.pptx
 
-和 HTML 版（slides/臺鐵車站人數預測.html）內容相同、共 25 頁：兩個主題共用的封面、分工表、主題一開場（臺電反灰）、
-臺鐵 11 頁（4 分鐘報告版，照課本 KDD 五步驟排列），再來是主題二開場和臺電組原稿 10 頁（原封不動，見 power_slides.py）。
+和 HTML 版（slides/臺鐵車站人數預測.html）內容相同、共 24 頁：兩個主題共用的封面、分工表、主題一開場（臺電反灰）、
+臺鐵 11 頁（4 分鐘報告版，照課本 KDD 五步驟排列），再來是主題二開場和臺電組原稿 9 頁（不放原稿封面，內容不改，見 power_slides.py）。
 備忘稿來自 talk_script.py（8 分鐘講稿）。
 用 python-pptx 以 PowerPoint 原生文字框和形狀畫出來，匯入 Canva 後每個字都能改；每頁附講稿（備忘稿）。
 小工具函式從主題一 make_pptx.py 複製，只把顏色改成藍色、底部路面改成鐵軌。
@@ -32,7 +32,7 @@ OUT = SLIDES_DIR / "FinalProject＿第六組＿簡報.pptx"
 # ---------- 配色（和 HTML 版相同） ----------
 BG = "F5F3EE"; SIGN = "1F4E8C"; LANE = "F2B705"; INK = "1D2321"; MUTED = "5D6661"
 SOFT = "E3ECF5"; LINE = "D9D5CB"; ROAD = "E6E3DC"; RAIL = "6F6A62"; SLEEPER = "B7AD99"; GREEN = "00B894"; AMBER = "F2A600"; WHITE = "FFFFFF"; BLUE = "257DE0"; ORANGE = "F47230"
-TOTAL = 25                     # 總頁數（頁碼牌用）：封面＋分工表＋臺鐵 12 頁＋臺電開場＋臺電原稿 10 頁
+TOTAL = 24                     # 總頁數（頁碼牌用）：封面＋分工表＋臺鐵 12 頁＋臺電開場＋臺電原稿 9 頁
 FONT = "Noto Sans TC"          # 中文字型（Canva 有這套）
 NUM_FONT = "Barlow Condensed"  # 數字字型
 
@@ -583,7 +583,7 @@ def build():
     text(s, 1509, 809, 306, 92, "接主題二 →", size=44, color=WHITE, bold=True, align="c", anchor="m")
     road(s)
 
-    # ---------- 15. 主題二開場；16～25. 臺電組原稿（不改） ----------
+    # ---------- 15. 主題二開場；16～24. 臺電組原稿（內容不改） ----------
     g = globals(); old = {k: g[k] for k in ("SIGN", "LANE", "LINE", "INK", "MUTED", "PLAIN", "SOFT")}
     g.update({k: getattr(power_slides, k) for k in old})
     power_slides.build(power_slides.PptxUI(sys.modules[__name__], new))
