@@ -234,7 +234,7 @@ svg {
 .dtable td.tag { font-weight: 700; white-space: nowrap; }
 .dtable tr.hi td { background: var(--sign-soft); }
 
-/* ===== 分工表（第 2 頁、換主題時再秀一次；不是這個主題的列反灰） ===== */
+/* ===== 分工表（每個主題開場各放一次；不是這個主題的列反灰） ===== */
 .team { position: absolute; left: 96px; top: 252px; width: 1728px; border-collapse: separate; border-spacing: 0;
         background: #fff; border: 4px solid var(--ink); border-radius: 18px; overflow: hidden; color: var(--ink); }
 .team th { background: var(--sign); color: #fff; font: 700 30px/1.2 'Noto Sans TC'; padding: 18px 16px; text-align: center; }
@@ -258,13 +258,6 @@ svg {
 .next-up .post span { font-size: 24px; margin-top: 4px; }
 .next-up .who { font: 900 48px/1.3 'Noto Sans TC'; color: var(--sign); }
 .next-up .who small { display: block; font: 500 28px 'Noto Sans TC'; color: var(--muted); }
-/* 第 2 頁只有分工表：列更高、字更大 */
-.team.big td { padding: 36px 16px; }
-.team.big td.name, .team.big td.id, .team.big td.share { font-size: 48px; }
-.team.big td.topic { font-size: 52px; }
-.team.big td.duty { font-size: 32px; padding: 8px 16px; }
-.team.big th { font-size: 32px; padding: 22px 16px; }
-.team-note.big { top: 880px; font-size: 28px; }
 /* 封面（兩個主題共用） */
 .cover-kicker { margin-top: 0 !important; font: 700 30px/1.4 'Noto Sans TC' !important; letter-spacing: .12em; opacity: .85; }
 .cover-sign h1.cover-en { font: 700 150px/1.05 'Barlow Condensed', 'Noto Sans TC'; letter-spacing: .01em; margin-top: 14px; }
@@ -525,27 +518,10 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="prog" style="background:#D9D5CB"><i style="width:224px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:24px;top:948px;width:400px;height:64px;--dx:-434px">
 </section>
 
-<!-- ======================= 2. 分工表 ======================= -->
-<section class="slide" aria-label="分工表">
-    <div class="plate"><h2>分工表</h2></div>
-    <div class="kpost">02<small> / 24</small></div>
-    <div class="sec">第六組</div>
-    <table class="team big reveal">
-        <tr><th style="width:14%">主題</th><th style="width:8%">比例</th><th style="width:8%">職稱</th><th style="width:12%">姓名</th><th style="width:17%">學號</th><th style="width:11%">個人比例</th><th>負責內容</th></tr>
-        <tr><td class="topic" rowspan="2">臺鐵<small>116 春節運輸量</small></td><td class="pct" rowspan="2">50%</td><td>組長</td><td class="name">吳承誼</td><td class="id">1411435015</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
-        <tr><td>組員</td><td class="name">曾仁宥</td><td class="id">1411435014</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
-        <tr><td class="topic" rowspan="2">臺電<small>明天最大用電負載</small></td><td class="pct" rowspan="2">50%</td><td>組員</td><td class="name">章惟善</td><td class="id">1411435022</td><td class="share">30%</td><td class="duty"><b>專案製作</b><br>資料整理、模型、分析</td></tr>
-        <tr><td>組員</td><td class="name">林冠廷</td><td class="id">1411435033</td><td class="share">20%</td><td class="duty"><b>文件、簡報、數據驗證</b><br>主要上台報告</td></tr>
-    </table>
-    <p class="team-note big reveal d1">每個主題各占 50%（30%＋20%），四人合計 100%</p>
-    <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:337px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:137px;top:984px;width:400px;height:64px;--dx:-113px">
-</section>
-
-<!-- ======================= 3. 主題一開場（臺電反灰） ======================= -->
+<!-- ======================= 2. 主題一開場（臺電反灰） ======================= -->
 <section class="slide" aria-label="主題一：臺鐵">
     <div class="plate"><h2>主題一：臺鐵運輸量預測（116 春節）</h2></div>
-    <div class="kpost">03<small> / 24</small></div>
+    <div class="kpost">02<small> / 23</small></div>
     <div class="sec focus">主題一</div>
     <table class="team reveal">
         <tr><th style="width:14%">主題</th><th style="width:8%">比例</th><th style="width:8%">職稱</th><th style="width:12%">姓名</th><th style="width:17%">學號</th><th style="width:11%">個人比例</th><th>負責內容</th></tr>
@@ -563,13 +539,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
         <div class="post"><b>車站類型</b><span>k-means：分成 4 種</span></div>
     </div>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:450px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:250px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:347px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:147px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 4. 主題與資料 ======================= -->
+<!-- ======================= 3. 主題與資料 ======================= -->
 <section class="slide" aria-label="主題與資料">
     <div class="plate"><h2>主題：猜下個月臺中各站有多少人</h2></div>
-    <div class="kpost">04<small> / 24</small></div>
+    <div class="kpost">03<small> / 23</small></div>
     <div class="sec focus">① 篩選・② 前置處理</div>
     <p class="plain-line reveal"><span class="ptag">問題</span>只用「這個月開始前就知道」的資訊，提早一個月猜各站人數 → 給臺鐵排班、站務人力、地方接駁當參考</p>
     <div class="pick" style="top:262px;">
@@ -578,13 +554,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     </div>
     <p class="xtra-legend reveal d3" style="top:812px; left:96px; width:auto;"><span class="xtra-key">★</span>＝課本（F2745）沒教</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:564px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:364px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:469px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:269px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 5. 資料總覽 ======================= -->
+<!-- ======================= 4. 資料總覽 ======================= -->
 <section class="slide" aria-label="人數時空分佈">
     <div class="plate"><h2>20 年人數多 7 成，各站型態不同</h2></div>
-    <div class="kpost">05<small> / 24</small></div>
+    <div class="kpost">04<small> / 23</small></div>
     <div class="sec focus">② 前置處理</div>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1080px; height:600px;"><img src="assets/tra_trend.png" alt="全國與臺中前五站每月平均每天進站人數"></div>
     <div class="fig reveal d2" style="left:1216px; top:250px; width:608px; height:430px; padding:12px;"><img src="assets/tra_taichung_weekend.png" alt="臺中各站週末除以平日進站人數"></div>
@@ -596,13 +572,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     </div>
     <p class="plate-sub reveal d5" style="top:870px; font-size:27px;">灰色＝疫情三級警戒，每天掉到 15 萬人以下；2024 年起已超過疫情前</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:677px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:477px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:592px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:392px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 6. 前處理：做了什麼、變成怎樣 ======================= -->
+<!-- ======================= 5. 前處理：做了什麼、變成怎樣 ======================= -->
 <section class="slide" aria-label="前處理">
     <div class="plate"><h2>前處理：做了什麼、變成怎樣</h2></div>
-    <div class="kpost">06<small> / 24</small></div>
+    <div class="kpost">05<small> / 23</small></div>
     <div class="sec focus">② 前置處理・③ 轉換</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>把原始資料一步一步整理成模型能用的表；每個線索換成同一把尺，只用訓練資料算</p>
     <table class="dtable reveal d1" style="left:96px; top:250px; width:910px;">
@@ -617,13 +593,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="fig reveal d2" style="left:1036px; top:250px; width:788px; height:562px; padding:12px;"><img src="assets/preprocess_slide.png" alt="上個月進站人數：原始、取 log、標準化、正規化的分布"></div>
     <p class="plate-sub reveal d3" style="top:830px; left:100px; width:1724px; font-size:24px; line-height:1.6;"><b style="color:var(--ink)">標準化</b>（Z-score）＝（x − 平均）÷ 標準差 → 平均 0、標準差 1，沒有固定上下限<br><b style="color:var(--ink)">正規化</b>（Min-Max）＝（x − 最小）÷（最大 − 最小）→ 壓到 0～1，比較怕極端值（例如疫情、媽祖遶境的月份）<br><b style="color:var(--ink)">兩種都測過</b>：KNN 模擬考（滿分 1 分）<b style="color:var(--sign)">標準化 0.58 分</b> ＞ 正規化 0.54 分 ＞ 都不做 0.52 分 → <b style="color:var(--ink)">選標準化</b>；只用訓練資料算</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:790px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:590px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:715px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:515px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 8. 相關分析：r 與 R² ======================= -->
+<!-- ======================= 6. 相關分析：r 與 R² ======================= -->
 <section class="slide" aria-label="相關分析">
     <div class="plate"><h2>相關分析：上個月和這個月強正相關</h2></div>
-    <div class="kpost">07<small> / 24</small></div>
+    <div class="kpost">06<small> / 23</small></div>
     <div class="sec focus">③ 轉換</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>r＝兩個數一起變的程度（−1～+1）；R²＝r²＝只靠這個線索能解釋幾成；皮爾森相關係數，只用訓練資料</p>
     <table class="dtable reveal d1" style="left:96px; top:250px; width:1210px;">
@@ -641,13 +617,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     </div>
     <p class="plate-sub reveal d4" style="top:838px; left:100px; width:1724px; font-size:22px; line-height:1.5;">判讀：|r| ≥ 0.7 強、0.4～0.7 中度、0.1～0.4 弱、＜0.1 幾乎無相關｜人數都先取 log（課本 13-1）<br>同站比＝每站減掉自己的平均，扣掉「大站一直大」：上個月仍有 0.70（強），所以 0.98 不全是假象；三級警戒變成 −0.66</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:903px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:703px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:837px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:637px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 8. 選模型 ======================= -->
+<!-- ======================= 7. 選模型 ======================= -->
 <section class="slide" aria-label="選模型">
     <div class="plate"><h2>選模型：先看問題，再挑方法</h2></div>
-    <div class="kpost">08<small> / 24</small></div>
+    <div class="kpost">07<small> / 23</small></div>
     <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>答案是數字 → 迴歸；答案是選項 → 分類；沒有答案 → 分群</p>
     <div class="why-rows">
@@ -660,13 +636,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="timeline reveal d4" style="top:746px; height:112px;"><div class="tl-drop">2014<small>缺前一年日曆</small></div><div class="tl-train">訓練 2015～2023 年<small>挑模型、調參數都只用這段，逐年模擬考<span class="xtra" title="課本沒教、我們多做的">★</span></small></div><div class="tl-test">測試 35 個月<small>2024/1～2026/11</small></div></div>
     <p class="plate-sub reveal d5" style="top:884px;">共同原則：每個方法都拿來和最簡單的猜法比 → <b style="color:var(--ink)">照抄去年同月</b><span class="xtra" title="課本沒教、我們多做的">★</span></p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1017px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:817px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:960px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:760px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 9. KNN ======================= -->
+<!-- ======================= 8. KNN ======================= -->
 <section class="slide" aria-label="KNN 分類">
     <div class="plate"><h2>KNN：旺淡月猜對 6 成，錯也只差一級</h2></div>
-    <div class="kpost">09<small> / 24</small></div>
+    <div class="kpost">08<small> / 23</small></div>
     <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>KNN＝找最像的 k 個例子投票（右上：k＝5 最好）；旺淡＝跟這一站自己過去 12 個月比</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:720px; height:610px; padding:14px;"><img src="assets/knn_confusion_slide.png" alt="KNN 混淆矩陣"></div>
@@ -680,13 +656,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     </div>
     <p class="plate-sub reveal d5" style="top:880px; font-size:27px;">混淆矩陣：斜對角＝猜對，格子越深＝次數越多</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1130px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:930px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:1083px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:883px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 10. k-means ======================= -->
+<!-- ======================= 9. k-means ======================= -->
 <section class="slide" aria-label="k-means 分群">
     <div class="plate"><h2>k-means：全國車站分成 4 種</h2></div>
-    <div class="kpost">10<small> / 24</small></div>
+    <div class="kpost">09<small> / 23</small></div>
     <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>不給答案，讓電腦依人數、假日比、春節比，自己把 172 個車站分堆</p>
     <div class="fig reveal d1" style="left:96px; top:250px; width:1000px; height:660px;"><img src="assets/kmeans_scatter.png" alt="k-means 車站分群散佈圖"></div>
@@ -698,13 +674,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
         <p class="reveal d4" style="font:400 24px/1.5 'Noto Sans TC'; color:var(--muted);">分 <b style="color:var(--ink)">4 群</b>最合適：看手肘法<span class="xtra" title="課本沒教、我們多做的">★</span>；活動尖峰站的尖峰日，和白沙屯媽祖進香、光復災後志工的日期對得上（新聞查證）</p>
     </div>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1243px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1043px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:1205px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1005px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 11. 迴歸結果 ======================= -->
+<!-- ======================= 10. 迴歸結果 ======================= -->
 <section class="slide" aria-label="迴歸結果">
     <div class="plate"><h2>迴歸誤差 8.1%，照抄去年 9.0%</h2></div>
-    <div class="kpost">11<small> / 24</small></div>
+    <div class="kpost">10<small> / 23</small></div>
     <div class="sec focus">⑤ 解譯與評估</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>誤差率<span class="xtra" title="課本沒教、我們多做的">★</span>＝平均猜錯幾 %，越小越準；用模型沒看過的 2024～2026 年來考</p>
     <div class="res-posts">
@@ -717,13 +693,13 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="plate-sub reveal d3" style="top:892px; left:100px; width:900px; font-size:24px;">實際 vs 預測：疫後人數回升，照抄去年會猜太少</p>
     <p class="plate-sub reveal d4" style="top:892px; left:1028px; width:800px; font-size:24px;">殘差圖（課本 15-3-4）：最大的誤差在媽祖遶境的 4、5 月</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1356px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1156px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:1328px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1128px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 12. 連假與 116 春節 ======================= -->
+<!-- ======================= 11. 連假與 116 春節 ======================= -->
 <section class="slide" aria-label="連假與 116 春節">
     <div class="plate"><h2>連假預測：116 春節初三最擠</h2></div>
-    <div class="kpost">12<small> / 24</small></div>
+    <div class="kpost">11<small> / 23</small></div>
     <div class="sec focus">⑤ 解譯與評估</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>用去年的連假猜今年：連假那天是平常的幾倍 × 今年的平常人數</p>
     <div class="side" style="left:96px; top:250px; width:600px;">
@@ -742,26 +718,26 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     </div>
     <p class="plate-sub reveal d5" style="top:872px; left:730px; width:1094px; font-size:22px; line-height:1.45;">9 天＝放假 7 天＋前後各一天；陰影＝回測時「每天」的平均誤差（全國 ±8%）<br>陰影不是保證：颱風、新班次，模型都不知道</p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1470px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1270px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:1451px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1251px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 13. 應用：春節疏運小工具 ======================= -->
+<!-- ======================= 12. 應用：春節疏運小工具 ======================= -->
 <section class="slide" aria-label="春節疏運小工具">
     <div class="plate"><h2>應用：116 春節哪天加開、哪裡接駁</h2></div>
-    <div class="kpost">13<small> / 24</small></div>
+    <div class="kpost">12<small> / 23</small></div>
     <div class="sec focus">知識</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>把預測做成網頁小工具：點日期、選車站，馬上看到要不要加開、幾點要接駁</p>
     <div class="fig reveal d1" style="left:96px; top:240px; width:860px; height:620px; padding:10px;"><img src="assets/app_national.png" alt="小工具：全國每天進站預測與加開建議"></div>
     <div class="fig reveal d2" style="left:976px; top:240px; width:860px; height:620px; padding:10px;"><img src="assets/app_station.png" alt="小工具：臺中站每天出站預測與每小時到站班次"></div>
     <p class="plate-sub reveal d3" style="top:866px; left:100px; width:1730px; font-size:26px; line-height:1.4;"><b>116 春節預測</b>：初二～初五多 10～19%，時刻表加開 0 班 → <b>粗估要加開約 190 班</b>；臺中站初三約 3.8 萬人下車 → 接駁對準 14–15、18–20 點<br><span style="font-size:22px;">＊加開班次照 115 年「每多幾人加開 1 班」的比例換算；臺鐵沒有公開每小時人數，時段用「對號列車到站班次」代替</span></p>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1583px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1383px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:1573px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1373px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
-<!-- ======================= 14. 總結 ======================= -->
+<!-- ======================= 13. 總結 ======================= -->
 <section class="slide" aria-label="總結">
     <div class="plate"><h2>主題一總結</h2></div>
-    <div class="kpost">14<small> / 24</small></div>
+    <div class="kpost">13<small> / 23</small></div>
     <div class="sec">總結</div>
     <div class="kdd-sum">
         <div class="card reveal d0"><span class="k">① 篩選</span><p>只用「這個月開始前就知道」的資訊；不用同月出站人數</p></div>
@@ -774,15 +750,15 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="limits reveal d5" style="top:800px;"><b>限制：</b>只有每天每站的總數，沒有起訖站與時段；閘門計數不等於旅客數；測試期只有 35 個月<br><span class="xtra-key">★</span>＝課本（F2745）沒教</p>
     <div class="thanks reveal d5"><span style="font-size:44px">接主題二 →</span></div>
     <div class="road"></div><div class="lane"></div>
-    <div class="prog" style="background:#D9D5CB"><i style="width:1920px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1496px;top:984px;width:400px;height:64px;--dx:-113px">
+    <div class="prog" style="background:#D9D5CB"><i style="width:1920px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:1496px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>
 
 
 <!-- 臺電開始（由 src/power_slides.py 產生，不要手改） -->
-<!-- ======================= 15. 主題二：臺電預測明天的最大用電負載 ======================= -->
+<!-- ======================= 14. 主題二：臺電預測明天的最大用電負載 ======================= -->
 <section class="slide tpc" aria-label="主題二：臺電預測明天的最大用電負載">
     <div class="plate"><h2>主題二：臺電預測明天的最大用電負載</h2></div>
-    <div class="kpost">15<small> / 24</small></div>
+    <div class="kpost">14<small> / 23</small></div>
     <div class="sec focus">主題二</div>
     <img class="tower" src="assets/tpc_tower.png" alt="">
     <table class="team reveal">
@@ -806,55 +782,55 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <div class="prog" style="background:#C5D8D1"><i style="width:56px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:24px;top:982px;width:65px;height:88px;--dx:-99px">
 </section>
 
-<!-- ======================= 16. 臺電原稿第 2 頁 ======================= -->
+<!-- ======================= 15. 臺電原稿第 2 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 2 頁">
     <img class="abs" src="assets/tpc_original/p02.png" alt="臺電簡報第 2 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:257px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:225px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 17. 臺電原稿第 3 頁 ======================= -->
+<!-- ======================= 16. 臺電原稿第 3 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 3 頁">
     <img class="abs" src="assets/tpc_original/p03.png" alt="臺電簡報第 3 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:458px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:426px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 18. 臺電原稿第 4 頁 ======================= -->
+<!-- ======================= 17. 臺電原稿第 4 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 4 頁">
     <img class="abs" src="assets/tpc_original/p04.png" alt="臺電簡報第 4 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:659px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:626px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 19. 臺電原稿第 5 頁 ======================= -->
+<!-- ======================= 18. 臺電原稿第 5 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 5 頁">
     <img class="abs" src="assets/tpc_original/p05.png" alt="臺電簡報第 5 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:860px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:827px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 20. 臺電原稿第 6 頁 ======================= -->
+<!-- ======================= 19. 臺電原稿第 6 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 6 頁">
     <img class="abs" src="assets/tpc_original/p06.png" alt="臺電簡報第 6 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:1060px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:1028px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 21. 臺電原稿第 7 頁 ======================= -->
+<!-- ======================= 20. 臺電原稿第 7 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 7 頁">
     <img class="abs" src="assets/tpc_original/p07.png" alt="臺電簡報第 7 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:1261px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:1229px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 22. 臺電原稿第 8 頁 ======================= -->
+<!-- ======================= 21. 臺電原稿第 8 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 8 頁">
     <img class="abs" src="assets/tpc_original/p08.png" alt="臺電簡報第 8 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:1462px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:1429px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 23. 臺電原稿第 9 頁 ======================= -->
+<!-- ======================= 22. 臺電原稿第 9 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 9 頁">
     <img class="abs" src="assets/tpc_original/p09.png" alt="臺電簡報第 9 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:1663px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:1630px;top:982px;width:65px;height:88px;--dx:-201px">
 </section>
 
-<!-- ======================= 24. 臺電原稿第 10 頁 ======================= -->
+<!-- ======================= 23. 臺電原稿第 10 頁 ======================= -->
 <section class="slide tpc" aria-label="臺電原稿第 10 頁">
     <img class="abs" src="assets/tpc_original/p10.png" alt="臺電簡報第 10 頁" style="left:0;top:0;width:1920px;height:1080px;">
     <div class="prog" style="background:#C5D8D1"><i style="width:1920px;background:#F59E0B"></i></div><img class="runner hop" src="assets/runner_tpc.png" alt="電寶" style="left:1831px;top:982px;width:65px;height:88px;--dx:-201px">
@@ -928,7 +904,7 @@ class SlidePresentation {
 class InlineEditor {
     constructor() {
         this.isActive = false;
-        this.key = 'tra-deck-v5';
+        this.key = 'tra-deck-v6';
         this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide .post span, .slide .post b, .slide .tag, .slide .timeline div, .slide .cover-foot span, .slide .cover-foot b, .slide .team td, .slide .team-note, .slide .thanks span, .slide .corr-row span');
         // 有些環境（例如直接用 data: 開）不能用 localStorage，所以包 try，失敗就只是不自動存
         try {

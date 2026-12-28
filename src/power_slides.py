@@ -1,6 +1,6 @@
 """
-主題二（臺電）：第 15 頁是開場（分工表，臺鐵反灰），第 16～24 頁是組員做的簡報（原稿第 2～10 頁），內容不改。
-原稿第 1 頁是封面，和開場重複、臺鐵也沒有，所以不放；頁碼改成接續全份（16 / 24…）。
+主題二（臺電）：第 14 頁是開場（分工表，臺鐵反灰），第 15～23 頁是組員做的簡報（原稿第 2～10 頁），內容不改。
+原稿第 1 頁是封面，和開場重複、臺鐵也沒有，所以不放；頁碼改成接續全份（15 / 23…）。
 
 原稿：src/power-peak-ml-v2.3.pptx（章惟善、林冠廷）；用的是 fix_power_layout.py 另存的「_排版修正」版（只調排版，內容不改）。
 - make_pptx.py 呼叫 build() 畫開場頁，再呼叫 append_original() 把原稿第 2～10 頁逐頁複製（文字仍可編輯）
@@ -17,7 +17,8 @@ from common import PROJECT
 
 HTML = PROJECT / "slides" / "臺鐵車站人數預測.html"
 SOURCE = PROJECT / "src" / "power-peak-ml-v2.3_排版修正.pptx"
-TOTAL, N_ORIG = 24, 10
+TOTAL, N_ORIG = 23, 10
+START = runner.TPC_START      # 主題二開場是第幾頁
 SKIP = 1                       # 原稿前面幾頁不放（封面）
 # 主題二配色（沿用臺電組原本的墨綠＋橘，一看就知道換主題了）
 SIGN = "0F3D3E"; LANE = "F59E0B"; INK = "162626"; MUTED = "4A6360"; LINE = "C5D8D1"; WHITE = "FFFFFF"; SOFT = "E4EFEB"
@@ -30,8 +31,8 @@ STAR = ("★", {"star": True})                                  # 課本沒教
 
 # ------------------------------------------------------------------ 各頁
 def build(ui):
-    # ---------- 15. 主題二開場（臺鐵反灰，版面和主題一開場相同） ----------
-    ui.slide("主題二：臺電預測明天的最大用電負載", 15, "主題二")
+    # ---------- 14. 主題二開場（臺鐵反灰，版面和主題一開場相同） ----------
+    ui.slide("主題二：臺電預測明天的最大用電負載", START, "主題二")
     ui.team()
     ui.img("tpc_logo.png", 96, 828, 140, 140)                   # 臺電標誌（台灣電力公司）
     pw = (1728 - 140 - 32 * 3) / 3
@@ -65,12 +66,12 @@ def append_original(prs, blank_layout):
         bg = old._element.cSld.find(qn("p:bg"))
         if bg is not None:
             bg = copy.deepcopy(bg); new._element.cSld.insert(0, bg)
-        hit = 0                                                 # 頁碼「02 / 10」改成全份的頁碼「16 / 24」
+        hit = 0                                                 # 頁碼「02 / 10」改成全份的頁碼「15 / 23」
         for e in els:
             for p in e.iter(qn("a:p")):
                 ts = list(p.iter(qn("a:t")))
                 if "".join(t.text or "" for t in ts).strip() == f"{k:02d} / {N_ORIG}":
-                    ts[0].text = str(15 + k - SKIP); hit += 1
+                    ts[0].text = str(START + k - SKIP); hit += 1
                     for t in ts[1:]:
                         t.text = ""
                     r = ts[0].getparent(); small = copy.deepcopy(r)     # 總頁數用小字、灰色，和臺鐵頁一樣
@@ -227,14 +228,14 @@ def main():
     team = re.search(r'(    <table class="team reveal">(?:(?!</table>).)*?<tr class="dim"><td class="topic" rowspan="2">臺鐵.*?</p>)', s, re.S).group(1)
     ui = HtmlUI(team); build(ui); ui.end()
     for i in range(1 + SKIP, N_ORIG + 1):                              # 原稿頁面：整頁圖，和 PPTX 一模一樣
-        ui.out.append(f'<!-- ======================= {15 + i - SKIP}. 臺電原稿第 {i} 頁 ======================= -->\n<section class="slide tpc" aria-label="臺電原稿第 {i} 頁">\n'
+        ui.out.append(f'<!-- ======================= {START + i - SKIP}. 臺電原稿第 {i} 頁 ======================= -->\n<section class="slide tpc" aria-label="臺電原稿第 {i} 頁">\n'
                       f'    <img class="abs" src="assets/tpc_original/p{i:02d}.png" alt="臺電簡報第 {i} 頁" style="left:0;top:0;width:1920px;height:1080px;">\n</section>\n')
     body = "<!-- 臺電開始（由 src/power_slides.py 產生，不要手改） -->\n" + "\n".join(ui.out) + "<!-- 臺電結束 -->\n"
     # 2) 換掉舊的主題二頁面
     if "<!-- 臺電開始" in s:
         s = re.sub(r"<!-- 臺電開始.*?<!-- 臺電結束 -->\n", lambda m: body, s, flags=re.S)
     else:
-        a = s.index("<!-- ======================= 15. 主題二開場"); b = s.index("</main>")
+        a = s.index("<!-- ======================= 14. 主題二開場"); b = s.index("</main>")
         s = s[:a] + body + "\n" + s[b:]
     # 3) 樣式
     if "/* 臺電樣式開始" in s:
