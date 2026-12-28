@@ -79,6 +79,9 @@ def append_original(prs, blank_layout):
                     small.find(qn("a:rPr")).set("b", "0")
                     r.addnext(small)
         assert hit == 1, (k, hit)
+        for e in els:                                           # 全份簡報統一用「臺」
+            for t in e.iter(qn("a:t")):
+                t.text = (t.text or "").replace("台電", "臺電").replace("台鐵", "臺鐵")
         for e in els:
             new.shapes._spTree.append(e)
         for root in els + ([bg] if bg is not None else []):
@@ -200,7 +203,7 @@ class HtmlUI:
         self.out.append(f'    <table class="dtable reveal" style="left:{x}px;top:{y}px;width:{w}px;table-layout:fixed;"><tr style="height:52px">{th}</tr>{tr}\n    </table>')
 
 
-CSS = """/* 台電樣式開始：主題二換成墨綠＋橘、底部換成高壓電塔（由 src/power_slides.py 產生） */
+CSS = """/* 臺電樣式開始：主題二換成墨綠＋橘、底部換成高壓電塔（由 src/power_slides.py 產生） */
 .slide.tpc { --sign: #0F3D3E; --sign-soft: #E4EFEB; --lane: #F59E0B; --line: #C5D8D1; --muted: #4A6360; --ink: #162626; background: #F6F8F7; }
 .tpc .tower { position: absolute; left: 0; bottom: 0; width: 1920px; height: 80px; }
 .tpc .abs { position: absolute; box-sizing: border-box; }
@@ -215,7 +218,7 @@ CSS = """/* 台電樣式開始：主題二換成墨綠＋橘、底部換成高�
 @keyframes runin { from { transform: translateX(var(--dx)); } to { transform: none; } }
 @keyframes hop { to { translate: 0 -12px; } }
 @media (prefers-reduced-motion: reduce) { .visible .runner.go, .visible .runner.hop { animation: none; } }
-/* 台電樣式結束 */"""
+/* 臺電樣式結束 */"""
 
 
 def main():
@@ -226,16 +229,16 @@ def main():
     for i in range(1 + SKIP, N_ORIG + 1):                              # 原稿頁面：整頁圖，和 PPTX 一模一樣
         ui.out.append(f'<!-- ======================= {15 + i - SKIP}. 臺電原稿第 {i} 頁 ======================= -->\n<section class="slide tpc" aria-label="臺電原稿第 {i} 頁">\n'
                       f'    <img class="abs" src="assets/tpc_original/p{i:02d}.png" alt="臺電簡報第 {i} 頁" style="left:0;top:0;width:1920px;height:1080px;">\n</section>\n')
-    body = "<!-- 台電開始（由 src/power_slides.py 產生，不要手改） -->\n" + "\n".join(ui.out) + "<!-- 台電結束 -->\n"
+    body = "<!-- 臺電開始（由 src/power_slides.py 產生，不要手改） -->\n" + "\n".join(ui.out) + "<!-- 臺電結束 -->\n"
     # 2) 換掉舊的主題二頁面
-    if "<!-- 台電開始" in s:
-        s = re.sub(r"<!-- 台電開始.*?<!-- 台電結束 -->\n", lambda m: body, s, flags=re.S)
+    if "<!-- 臺電開始" in s:
+        s = re.sub(r"<!-- 臺電開始.*?<!-- 臺電結束 -->\n", lambda m: body, s, flags=re.S)
     else:
         a = s.index("<!-- ======================= 15. 主題二開場"); b = s.index("</main>")
         s = s[:a] + body + "\n" + s[b:]
     # 3) 樣式
-    if "/* 台電樣式開始" in s:
-        s = re.sub(r"/\* 台電樣式開始.*?/\* 台電樣式結束 \*/", lambda m: CSS, s, flags=re.S)
+    if "/* 臺電樣式開始" in s:
+        s = re.sub(r"/\* 臺電樣式開始.*?/\* 臺電樣式結束 \*/", lambda m: CSS, s, flags=re.S)
     else:
         i = s.index("</style>"); s = s[:i] + CSS + "\n" + s[i:]
     # 4) 前面臺鐵頁的總頁數

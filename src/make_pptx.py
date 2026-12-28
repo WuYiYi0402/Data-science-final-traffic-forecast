@@ -1,5 +1,5 @@
 """
-步驟 10：產生可以匯入 Canva 編輯的 PPTX 簡報 slides/FinalProject＿第六組＿簡報.pptx
+步驟 10：產生可以匯入 Canva 編輯的 PPTX 簡報 slides/FinalProject_第六組_簡報.pptx
 
 和 HTML 版（slides/臺鐵車站人數預測.html）內容相同、共 24 頁：兩個主題共用的封面、分工表、主題一開場（臺電反灰）、
 臺鐵 11 頁（4 分鐘報告版，照課本 KDD 五步驟排列），再來是主題二開場和臺電組原稿 9 頁（不放原稿封面，內容不改，見 power_slides.py）。
@@ -29,7 +29,7 @@ from common import PROJECT
 
 SLIDES_DIR = PROJECT / "slides"
 ASSETS = SLIDES_DIR / "assets"
-OUT = SLIDES_DIR / "FinalProject＿第六組＿簡報.pptx"
+OUT = SLIDES_DIR / "FinalProject_第六組_簡報.pptx"
 
 # ---------- 配色（和 HTML 版相同） ----------
 BG = "F5F3EE"; SIGN = "1F4E8C"; LANE = "F2B705"; INK = "1D2321"; MUTED = "5D6661"

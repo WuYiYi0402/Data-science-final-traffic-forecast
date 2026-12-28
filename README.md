@@ -13,10 +13,10 @@
 | `data/raw/holidays/` | 人事總處辦公日曆表（從主題一複製，來源見 `來源說明.md`） |
 | `data/processed/` | `tra_daily.csv.gz`（一天一站一列）、`stations.csv`、檢查報告 |
 | `outputs/figures/` | 圖表 |
-| `slides/` | 簡報：`臺鐵車站人數預測.html`（瀏覽器開，← → 換頁）、`FinalProject＿第六組＿簡報.pptx`（匯入 Canva 可編輯） |
-| `report/` | Word 書面報告：`FinalProject＿第六組＿報告書.docx` 是繳交用的最終版（臺鐵＋臺電）；另一份是臺鐵單獨版的舊稿 |
+| `slides/` | 簡報：`臺鐵車站人數預測.html`（瀏覽器開，← → 換頁）、`FinalProject_第六組_簡報.pptx`（匯入 Canva 可編輯） |
+| `report/` | Word 書面報告：`FinalProject_第六組_報告書.docx` 是繳交用的最終版（臺鐵＋臺電）；另一份是臺鐵單獨版的舊稿 |
 | `app/` | 應用小工具：`春節疏運小工具.html`（雙擊用瀏覽器開；春節要不要加開班次、臺中各站哪天哪個時段最需要接駁） |
-| `繳交_臺鐵車站人數預測與分群/` | 繳交用的一包資料夾：01 書面報告、02 簡報、03 原始程式碼、04 應用小工具（由第 14 步產生） |
+| `繳交_FinalProject_第六組/` | 繳交用：`臺鐵/`、`臺電/`（各有一個可執行的 `.py`＋原始資料，以及同內容的 zip）、簡報、報告書（由第 14 步產生） |
 | `src/` | 程式（每支開頭都有中文說明） |
 
 ## 怎麼執行
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 | 11c | `python src/make_pptx.py` | 產生可匯入 Canva 的 PPTX 簡報（24 頁：共用封面、分工表、臺鐵、臺電，照 KDD 五步驟，備忘稿＝8 分鐘講稿）；圖要先複製到 `slides/assets/` |
 | 12 | `python src/download_timetable.py` | 下載臺鐵時刻表（116 春節前後＋一般日）到 `data/raw/臺鐵時刻表_116春節/`；網站只放約 60 天內的檔案 |
 | 13 | `python src/make_app.py` | 產生應用小工具 `app/春節疏運小工具.html`（資料由 `src/app_data.py` 準備） |
-| 14 | `python src/make_package.py` | 整理成可獨立繳交的資料夾 `繳交_臺鐵車站人數預測與分群/`（報告、簡報、程式、小工具） |
+| 14 | `python src/make_package.py` | 整理繳交資料夾 `繳交_FinalProject_第六組/`：把臺鐵程式合併成一個 `.py`（`make_single_tra.py`）、把組員的 Jupyter 筆記本轉成一個 `.py`（`make_single_tpc.py`，需先把組員的 GitHub 專案下載到旁邊的資料夾），再各壓成 zip |
 
 ## 目前結果（測試期 2024/1～2026/11，詳見 `outputs/tables/`）
 
