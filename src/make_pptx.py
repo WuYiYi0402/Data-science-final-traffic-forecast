@@ -21,7 +21,9 @@ from pptx.oxml.ns import qn
 from pptx.parts.image import Image as PptxImage
 from pptx.util import Emu, Pt
 
+from pptx.oxml import parse_xml
 import power_slides
+import runner
 import talk_script
 from common import PROJECT
 
@@ -127,6 +129,26 @@ def road(slide, height=72, top=None, gauge=22):
         box(slide, x, top - 4, 18, gauge + 14, fill=SLEEPER)
     for y in (top, top + gauge):                          # 兩條鋼軌
         box(slide, 0, y, 1920, 6, fill=RAIL)
+
+
+def progress(slide, page):
+    """底部進度條＋角色（臺鐵新自強／電寶），換頁時從上一頁的位置跑過來。"""
+    r = runner.place(page)
+    box(slide, 0, runner.BAR_Y, 1920, runner.BAR_H, fill=r["bg"])
+    box(slide, 0, runner.BAR_Y, r["fill"], runner.BAR_H, fill=r["bar"])
+    pic = slide.shapes.add_picture(str(ASSETS / r["img"]), px(r["x"]), px(r["y"]), px(r["w"]), px(r["h"]))
+    pic.name = r["name"]
+    pic._element.nvPicPr.cNvPr.set("descr", r["name"])
+    ns = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+    slide._element.append(parse_xml(f"""<p:timing {ns}><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>
+<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>
+<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>
+<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
+<p:par><p:cTn id="5" presetID="0" presetClass="path" presetSubtype="0" fill="hold" nodeType="withEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
+<p:animMotion origin="layout" path="{runner.motion_path(r)}" pathEditMode="relative" ptsTypes="{'A' * (max(r['hops'], 1) + 1)}"><p:cBhvr><p:cTn id="6" dur="{runner.RUN_MS}" fill="hold"/><p:tgtEl><p:spTgt spid="{pic.shape_id}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>
+</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn>
+<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>
+</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>"""))
 
 
 def plate(slide, title, page, sec=None, xtra_at=None):
@@ -593,6 +615,7 @@ def build():
     # 每頁備忘稿：統一用 talk_script.py 的 8 分鐘講稿
     assert len(prs.slides) == len(talk_script.SCRIPT) == TOTAL
     for i, sl in enumerate(prs.slides, start=1):
+        progress(sl, i)
         notes(sl, talk_script.note(i))
 
     prs.save(OUT)

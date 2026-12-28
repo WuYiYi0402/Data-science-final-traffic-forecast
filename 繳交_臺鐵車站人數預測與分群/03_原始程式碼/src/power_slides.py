@@ -12,6 +12,7 @@ import copy
 import html
 import re
 
+import runner
 from common import PROJECT
 
 HTML = PROJECT / "slides" / "臺鐵車站人數預測.html"
@@ -32,7 +33,7 @@ def build(ui):
     # ---------- 15. 主題二開場（臺鐵反灰，版面和主題一開場相同） ----------
     ui.slide("主題二：臺電預測明天的最大用電負載", 15, "主題二")
     ui.team()
-    ui.img("tpc_icon.png", 96, 828, 140, 140)                   # 自己畫的閃電圖示，不是臺電標誌
+    ui.img("tpc_logo.png", 96, 828, 140, 140)                   # 臺電標誌（台灣電力公司）
     pw = (1728 - 140 - 32 * 3) / 3
     for i, (b, l) in enumerate([("脊迴歸", [("猜明天最高用電", {}), STAR]), ("上班／放假", "KNN：看用電猜日子"), ("用電日類型", "k-means：分成 4 種")]):
         xx = 96 + 140 + 32 + i * (pw + 32)
@@ -205,6 +206,15 @@ CSS = """/* 台電樣式開始：主題二換成墨綠＋橘、底部換成高�
 .tpc .abs { position: absolute; box-sizing: border-box; }
 .tpc .txt { display: flex; flex-direction: column; }
 .tpc .txt p { margin: 0; }
+/* 底部進度條與角色（位置由 src/runner.py 算） */
+.prog { position: absolute; left: 0; top: 1070px; width: 1920px; height: 10px; }
+.prog i { display: block; height: 100%; }
+.runner { position: absolute; }
+.visible .runner.go { animation: runin 1.2s ease-in-out both; }
+.visible .runner.hop { animation: runin 1.2s linear both, hop .15s ease-out 8 alternate; }  /* 電寶：邊跑邊跳 4 步 */
+@keyframes runin { from { transform: translateX(var(--dx)); } to { transform: none; } }
+@keyframes hop { to { translate: 0 -12px; } }
+@media (prefers-reduced-motion: reduce) { .visible .runner.go, .visible .runner.hop { animation: none; } }
 /* 台電樣式結束 */"""
 
 
@@ -230,6 +240,14 @@ def main():
         i = s.index("</style>"); s = s[:i] + CSS + "\n" + s[i:]
     # 4) 前面臺鐵頁的總頁數
     s = re.sub(r'(<div class="kpost">\d\d<small> / )\d+(</small>)', rf"\g<1>{TOTAL}\2", s)
+    # 5) 每一頁底部的進度條與角色：先清掉舊的再放
+    s = re.sub(r'    <div class="prog".*?</div><img class="runner[^>]*>\n', "", s)
+    parts = s.split("</section>"); assert len(parts) == TOTAL + 1, len(parts)
+    for k in range(TOTAL):
+        r = runner.place(k + 1)
+        parts[k] = parts[k].rstrip(" ") + (f'    <div class="prog" style="background:#{r["bg"]}"><i style="width:{r["fill"]:.0f}px;background:#{r["bar"]}"></i></div>'
+                    f'<img class="runner {"hop" if r["hops"] else "go"}" src="assets/{r["img"]}" alt="{r["name"]}" style="left:{r["x"]:.0f}px;top:{r["y"]}px;width:{r["w"]}px;height:{r["h"]}px;--dx:{r["dx"]:.0f}px">\n')
+    s = "</section>".join(parts)
     HTML.write_text(s, encoding="utf-8")
     print(f"已更新 {HTML.relative_to(PROJECT)}（{s.count('<section')} 頁）")
 
