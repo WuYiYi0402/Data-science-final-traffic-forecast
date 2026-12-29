@@ -1,5 +1,5 @@
 """
-主題二（臺電）：第 14 頁是開場（分工表，臺鐵反灰），第 15～23 頁是組員做的簡報（原稿第 2～10 頁），內容不改。
+主題二（臺電）：第 14 頁是開場（分工表，臺鐵反灰），第 15～23 頁是組員做的簡報（原稿第 2～10 頁），內容不改，只有右上角小標題換成 KDD 步驟（TAGS）。
 原稿第 1 頁是封面，和開場重複、臺鐵也沒有，所以不放；頁碼改成接續全份（15 / 23…）。
 
 原稿：src/power-peak-ml-v2.3.pptx（章惟善、林冠廷）；用的是 fix_power_layout.py 另存的「_排版修正」版（只調排版，內容不改）。
@@ -27,6 +27,35 @@ C0, C1, C2, C3 = "2C6690", "2F9E94", "F6AE2D", "D9263E"      # k-means 四群的
 B = {"bold": True, "color": INK}                              # 粗體重點
 G = {"bold": True, "color": SIGN}                             # 墨綠重點
 STAR = ("★", {"star": True})                                  # 課本沒教
+# 右上角小標題：原稿寫「01 定義主題」等，改成和臺鐵頁一樣的 KDD 步驟（原稿頁碼 → 步驟）；其他內容不動
+TAGS = {2: ("01 定義主題", "定義問題"), 3: ("02 介紹資料集", "① 篩選・③ 轉換"), 4: ("03 資料集整理", "② 前置處理・③ 轉換"),
+        5: ("04 機器學習預測（一）", "④ 資料採礦"), 6: ("04 機器學習預測（二）", "④ 資料採礦"), 7: ("04 機器學習預測（三）", "④ 資料採礦"),
+        8: ("04 機器學習預測（四）", "④ 資料採礦"), 9: ("05 視覺化分析", "⑤ 解譯與評估"), 10: ("06 應用、結論與限制", "知識")}
+
+
+def retag(els, k):
+    """把原稿第 k 頁右上角的小標題換成 KDD 步驟：只換字和膠囊寬度（右邊對齊頁碼牌，算法和臺鐵頁相同），顏色不變。"""
+    from pptx.oxml.ns import qn
+    old, new = TAGS[k]
+    pos = lambda e: tuple(int(e.find(".//" + qn("a:off")).get(v)) for v in "xy") if e.find(".//" + qn("a:off")) is not None else None
+    # 同樣的字在第 2 頁內文也有，所以限定在頁面最上面、右半邊
+    hit = [e for e in els if "".join(t.text or "" for t in e.iter(qn("a:t"))).strip() == old and pos(e) and pos(e)[1] < 600000 and pos(e)[0] > 6096000]
+    assert len(hit) == 1, (k, old, len(hit))
+    pill = [e for e in els if pos(e) == pos(hit[0])]                 # 膠囊底框＋文字框，位置一樣
+    assert len(pill) == 2, (k, len(pill))
+    w = 56 + 30 * sum(1 if ord(c) > 255 else 0.6 for c in new)       # 和 make_pptx.section_tag() 相同
+    for e in pill:
+        e.find(".//" + qn("a:off")).set("x", str(round((1690 - 28 - w) * 6350)))
+        e.find(".//" + qn("a:ext")).set("cx", str(round(w * 6350)))
+        ln = e.find(".//" + qn("a:ln"))
+        if ln is not None and ln.find(".//" + qn("a:srgbClr")) is not None:
+            ln.find(".//" + qn("a:srgbClr")).set("val", SIGN)        # 外框和底色同色（原稿最後一頁是淡色框）
+    ts = list(hit[0].iter(qn("a:t")))
+    ts[0].text = new
+    for t in ts[1:]:
+        t.text = ""
+    for r in hit[0].iter(qn("a:rPr")):
+        r.set("sz", "1500")                                          # 字級和臺鐵頁一樣
 
 
 # ------------------------------------------------------------------ 各頁
@@ -80,6 +109,7 @@ def append_original(prs, blank_layout):
                     small.find(qn("a:rPr")).set("b", "0")
                     r.addnext(small)
         assert hit == 1, (k, hit)
+        retag(els, k)
         for e in els:                                           # 全份簡報統一用「臺」
             for t in e.iter(qn("a:t")):
                 t.text = (t.text or "").replace("台電", "臺電").replace("台鐵", "臺鐵")
