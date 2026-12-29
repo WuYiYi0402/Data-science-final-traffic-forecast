@@ -630,7 +630,7 @@ def build():
     rep.bullets([
         "**連假預測**：每天人數 ÷ 平常水準＝倍數，用前一年的連假訓練脊迴歸；基準為照抄去年同一個連假（春節對齊除夕）。"
         f"回測全國總量誤差 114 年 **{s25['模型平均誤差%']:.1f}%**、115 年（扣掉颱風）**{s26['扣掉颱風']:.1f}%**，最擠那天 {peak_n} 次猜中 {peak_hit} 次。",
-        f"**116 年春節**：回測時「脊迴歸與照抄去年取平均」每天誤差最小（{sp_err['平均法每天誤差%']:.1f}%），預估全國 2/3～2/11 約 "
+        f"**116 年春節**：回測時「脊迴歸與照抄去年取平均」春節每天誤差最小（全國約 8%，全國與臺中市平均 {sp_err['平均法每天誤差%']:.1f}%），預估全國 2/3～2/11 約 "
         f"**{sp27.loc['全國', '平均法總人次'] / 1e4:.0f} 萬**人次，最擠是 **2/8 初三約 {sp27.loc['全國', '平均法尖峰人次'] / 1e4:.0f} 萬**。",
         f"**疏運小工具**：初二～初五比平常多 1～2 成，但已公布時刻表加開 0 班；照 115 年比例粗估**約 {tot10} 班**（回測多估 "
         f"{min(E['backtest_err'])}～{max(E['backtest_err'])}%，只當量級參考）。臺中站初三下車約 {tcx['pred_out'][k8]:,} 人，"
@@ -657,7 +657,7 @@ def build():
         "光復災後志工 https://udn.com/news/story/6656/9034585 、https://www.gvm.com.tw/article/124850 ；薔琵颱風 https://www.cna.com.tw/news/ahel/202610220398.aspx 。",
         "加開班次：115 年 271 班 https://www.ctee.com.tw/news/20260109700885-431401 ；114 年 https://newtalk.tw/news/view/2025-01-16/953326 、https://applealmond.com/posts/260279 。"
         "簡報封面標誌為國營臺灣鐵路公司標誌，僅用於標示資料來源與主題。",
-        "程式：src/（執行順序見 README）；套件 pandas、numpy、scikit-learn、matplotlib、python-docx。",
+        "程式：臺鐵運輸量預測.py（和原始資料放在同一個壓縮檔）；套件 pandas、numpy、scikit-learn、matplotlib、xlrd。",
     ]:
         rep.note(t)
 
