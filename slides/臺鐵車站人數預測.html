@@ -550,7 +550,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <p class="plain-line reveal"><span class="ptag">問題</span>只用「這個月開始前就知道」的資訊，提早一個月猜各站人數 → 給臺鐵排班、站務人力、地方接駁當參考</p>
     <div class="pick" style="top:262px;">
         <div class="card reveal d1" style="height:520px;"><h3 class="ok">① 選資料</h3><ul><li><b>臺鐵每日各站進出站人數</b><span>2005～2026 年、178 萬筆；預測目標是「進站人數」</span></li><li><b>車站基本資料＋辦公日曆表</b><span>縣市、經緯度；每月放假天數、春節</span></li><li><b>✗ 不用同月的出站人數</b><span>和進站幾乎一樣，當特徵等於偷看答案</span></li></ul></div>
-        <div class="card reveal d2" style="height:520px;"><h3 class="ok">② 整理資料</h3><ul><li><b>合併四種格式</b><span>欄位名稱改過四次 → 程式自動統一；原始檔不改</span></li><li><b>舊站碼用站名對應</b><span>2019 年前站碼不同（台／臺、改名站）</span></li><li><b>0 天缺漏、0 筆重複</b><span>56 筆負數改成缺值；標出疫情三級警戒</span></li></ul></div>
+        <div class="card reveal d2" style="height:520px;"><h3 class="ok">② 整理資料</h3><ul><li><b>合併四種格式</b><span>欄位名稱、檔案格式不同 → 程式自動統一；原始檔不改</span></li><li><b>舊站碼用站名對應</b><span>2019 年前站碼不同（台／臺、改名站）</span></li><li><b>0 天缺漏、0 筆重複</b><span>56 筆負數改成缺值；標出疫情三級警戒</span></li></ul></div>
     </div>
     <p class="xtra-legend reveal d3" style="top:812px; left:96px; width:auto;"><span class="xtra-key">★</span>＝課本（F2745）沒教</p>
     <div class="road"></div><div class="lane"></div>
@@ -584,9 +584,9 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
     <table class="dtable reveal d1" style="left:96px; top:250px; width:910px;">
         <tr><th style="width:330px;">做了什麼</th><th>變成怎樣</th></tr>
         <tr style="height:84px;"><td class="tag">① 合併 4 種格式</td><td>1 張表、<b>178 萬</b>列（一站一天）</td></tr>
-        <tr style="height:84px;"><td class="tag">② 統一站碼、站名</td><td>對不到的只剩 0.6%（都是已裁撤的站）</td></tr>
+        <tr style="height:84px;"><td class="tag">② 統一站碼、站名</td><td>對不到的只剩 0.6%（現在的車站名單裡沒有）</td></tr>
         <tr style="height:84px;"><td class="tag">③ 負數改缺值、查重複</td><td>56 列負數改成缺值；重複 0 列、缺漏 0 天</td></tr>
-        <tr style="height:84px;"><td class="tag">④ 每天加總成每月</td><td>臺中 23 站 × 月，3,280 列；做出上個月、去年同月等線索</td></tr>
+        <tr style="height:84px;"><td class="tag">④ 每天加總成每月</td><td>臺中 18 站 × 155 個月＋5 個新站 × 98 個月＝3,280 列；找出上個月、去年同月</td></tr>
         <tr style="height:84px;"><td class="tag">⑤ 人數取 log<span class="xtra" title="課本沒教、我們多做的">★</span></td><td>每月 467 人～91 萬人，差約 2,000 倍 → 取 log 後變成 6.1～13.7，差距拉近</td></tr>
         <tr class="hi" style="height:84px;"><td class="tag">⑥ 標準化（Z-score）</td><td>每個線索都變成<b>平均 0、標準差 1</b></td></tr>
     </table>
@@ -641,7 +641,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
 
 <!-- ======================= 8. KNN ======================= -->
 <section class="slide" aria-label="KNN 分類">
-    <div class="plate"><h2>KNN：旺淡月猜對 6 成，錯也只差一級</h2></div>
+    <div class="plate"><h2>KNN：旺淡月猜對 6 成，錯多半只差一級</h2></div>
     <div class="kpost">08<small> / 23</small></div>
     <div class="sec focus">④ 資料採礦</div>
     <p class="plain-line reveal"><span class="ptag">白話</span>KNN＝找最像的 k 個例子投票（右上：k＝5 最好）；旺淡＝跟這一站自己過去 12 個月比</p>
@@ -654,7 +654,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(31,78,140,.5); 
             <li class="reveal d4" style="font-size:27px;"><b>猜錯的 <span class="hl">92%</span> 只差一級</b>：旺↔平、平↔淡，很少旺淡顛倒</li>
         </ul>
     </div>
-    <p class="plate-sub reveal d5" style="top:880px; font-size:27px;">混淆矩陣：斜對角＝猜對，格子越深＝次數越多</p>
+    <p class="plate-sub reveal d5" style="top:880px; font-size:27px;">混淆矩陣：藍＝猜對，白＝差一級，黃＝差兩級（旺淡顛倒）</p>
     <div class="road"></div><div class="lane"></div>
     <div class="prog" style="background:#D9D5CB"><i style="width:1083px;background:#F2B705"></i></div><img class="runner go" src="assets/runner_train.png" alt="臺鐵新自強" style="left:883px;top:984px;width:400px;height:64px;--dx:-123px">
 </section>

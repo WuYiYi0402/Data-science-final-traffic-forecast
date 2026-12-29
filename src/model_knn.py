@@ -136,11 +136,17 @@ def main():
     wrong = cm.sum() - np.trace(cm)
     near = sum(cm[i, j] for i in range(3) for j in range(3) if abs(i - j) == 1)   # 旺↔平、平↔淡
     fig, ax = plt.subplots(figsize=(6.4, 5.6))
-    ax.imshow(cm, cmap=cmap, vmin=0, vmax=cm.max())
+    # 顏色分三種：藍＝猜對、白＝差一級、黃＝差兩級（旺淡顛倒）
+    names, fills = ["猜對", "差一級", "差兩級"], ["#BFD9F7", "#FFFFFF", "#FBE3A0"]
     for i in range(3):
         for j in range(3):
-            ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=22, fontweight="bold",
-                    color="white" if cm[i, j] > cm.max() * 0.6 else "#191919")
+            step = abs(i - j)                      # 猜的和實際差幾級
+            ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, facecolor=fills[step], edgecolor="#C9CED6", lw=1.2))
+            ax.text(j, i - .1, cm[i, j], ha="center", va="center", fontsize=25, fontweight="bold", color="#191919")
+            ax.text(j, i + .24, names[step], ha="center", va="center", fontsize=15, color="#191919")
+    ax.set_xlim(-.5, 2.5)
+    ax.set_ylim(2.5, -.5)
+    ax.set_aspect("equal")
     ax.set_xticks(range(3), CLASSES, fontsize=15)
     ax.set_yticks(range(3), CLASSES, fontsize=15)
     ax.set_xlabel("預測", fontsize=14)
