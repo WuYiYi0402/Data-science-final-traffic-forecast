@@ -110,6 +110,11 @@ def append_original(prs, blank_layout):
                     r.addnext(small)
         assert hit == 1, (k, hit)
         retag(els, k)
+        if k == N_ORIG:                                         # 最後一頁只留「謝謝聆聽」
+            end = [p for e in els for p in e.iter(qn("a:p")) if "".join(t.text or "" for t in p.iter(qn("a:t"))).startswith("謝謝聆聽")]
+            assert len(end) == 1, len(end)
+            for j, t in enumerate(end[0].iter(qn("a:t"))):
+                t.text = "謝謝聆聽" if j == 0 else ""
         for e in els:                                           # 全份簡報統一用「臺」
             for t in e.iter(qn("a:t")):
                 t.text = (t.text or "").replace("台電", "臺電").replace("台鐵", "臺鐵")

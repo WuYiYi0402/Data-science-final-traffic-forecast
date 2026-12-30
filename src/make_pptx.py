@@ -379,21 +379,30 @@ def build():
 
     # ---------- 1. 封面（兩個主題共用） ----------
     s = new()
-    box(s, 120, 150, 1260, 560, fill=SIGN, radius=28)
-    box(s, 136, 166, 1228, 528, line=WHITE, line_w=6, radius=18)
-    text(s, 212, 214, 1100, 50, "資料科學 期末報告｜第六組", size=30, color=WHITE, bold=True)
-    text(s, 212, 272, 1100, 170, "Final Project", size=150, color=WHITE, bold=True, font=NUM_FONT, spacing=1.0)
+    box(s, 120, 120, 1260, 560, fill=SIGN, radius=28)
+    box(s, 136, 136, 1228, 528, line=WHITE, line_w=6, radius=18)
+    text(s, 212, 184, 1100, 50, "資料科學 期末報告｜第六組", size=30, color=WHITE, bold=True)
+    text(s, 212, 242, 1100, 170, "Final Project", size=150, color=WHITE, bold=True, font=NUM_FONT, spacing=1.0)
     for i, (tag, t) in enumerate([("主題一", "臺鐵運輸量預測（116 春節）"), ("主題二", "臺電預測明天的最大用電負載")]):
-        yy = 486 + i * 74
+        yy = 456 + i * 74
         box(s, 212, yy + 8, 110, 46, fill=LANE, radius=10)
         text(s, 212, yy + 8, 110, 46, tag, size=26, bold=True, align="c", anchor="m")
         text(s, 344, yy, 980, 62, t, size=44, bold=True, color=WHITE, anchor="m")
-    for i, (b, l) in enumerate([("臺鐵", "主題一：吳承誼・曾仁宥"), ("臺電", "主題二：章惟善・林冠廷"), ("第六組", "組長：吳承誼")]):
-        y = 140 + i * 186
+    for i, (b, l) in enumerate([("臺鐵", "主題一：吳承誼・曾仁宥"), ("臺電", "主題二：章惟善・林冠廷"), ("KDD", "從資料找出知識的五步驟")]):
+        y = 120 + i * 197                                       # 三張卡片和藍牌上下對齊
         box(s, 1460, y, 340, 166, fill=WHITE, line=INK, line_w=4, radius=14)
         text(s, 1488, y + 24, 284, 80, b, size=60, bold=True, color=SIGN, spacing=1.0)
         text(s, 1488, y + 104, 284, 40, l, size=24, color=MUTED, spacing=1.0)
-    text(s, 120, 770, 1500, 50, [[("資料科學 期末報告", {"bold": True}), ("　　第六組　　吳承誼・曾仁宥・章惟善・林冠廷", {"color": MUTED})]], size=30)
+    # 下方：組別牌＋四張名牌（姓名、學號）
+    box(s, 120, 740, 184, 108, fill=SIGN, radius=14)
+    box(s, 128, 748, 168, 92, line=WHITE, line_w=3, radius=10)
+    text(s, 120, 740, 184, 108, "No.6", size=52, bold=True, color=WHITE, font=NUM_FONT, align="c", anchor="m", spacing=1.0)
+    for i, (n, no) in enumerate([("吳承誼", "1411435015"), ("曾仁宥", "1411435014"), ("章惟善", "1411435022"), ("林冠廷", "1411435033")]):
+        x = 328 + i * 373
+        box(s, x, 740, 353, 108, fill=WHITE, line=INK, line_w=4, radius=14)
+        box(s, x + 24, 764, 8, 60, fill=LANE)
+        text(s, x + 50, 752, 290, 48, n, size=34, bold=True, anchor="m", spacing=1.0)
+        text(s, x + 50, 798, 290, 40, no, size=34, color=MUTED, font=NUM_FONT, anchor="m", spacing=1.0)
     road(s, height=150, top=1080 - 110, gauge=38)
 
     # ---------- 2. 主題一開場（臺電反灰） ----------
